@@ -7,7 +7,8 @@ My practice code and notes for the Mindfire Java training: Core Java first, then
 ```
 mindfire-java-training/
 ├── core-java/          # one folder per topic, added as each day is learned
-│   └── 01-oops/
+│   ├── 01-oops/
+│   └── 02-generics/
 └── spring-boot/        # Spring Boot projects (added after Core Java)
 ```
 
@@ -16,6 +17,7 @@ mindfire-java-training/
 | Day | Topic | Status |
 |-----|-------|--------|
 | 01 | [OOP: encapsulation, inheritance, polymorphism, abstraction](core-java/01-oops/) | 🟨 |
+| 02 | [Generics: type safety, generic classes & methods, wildcards](core-java/02-generics/) | 🟨 |
 
 ⬜ not started · 🟨 in progress · ✅ done
 
