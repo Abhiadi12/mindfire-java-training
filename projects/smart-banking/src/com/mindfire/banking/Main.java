@@ -1,5 +1,8 @@
 package com.mindfire.banking;
 
+import com.mindfire.banking.controller.BankingController;
+import java.util.Scanner;
+
 /**
  * Entry point and composition root of the Smart Banking System.
  *
@@ -14,12 +17,18 @@ public final class Main {
     }
 
     /**
-     * Starts the application.
+     * Starts the application: creates the objects, connects them, and runs the menu.
+     * The Scanner is closed automatically when the menu ends.
      *
      * @param args command-line arguments, not used
      */
     public static void main(String[] args) {
         System.out.println(banner());
+
+        try (Scanner scanner = new Scanner(System.in)) {
+            BankingController controller = new BankingController(scanner);
+            controller.start();
+        }
     }
 
     /**
