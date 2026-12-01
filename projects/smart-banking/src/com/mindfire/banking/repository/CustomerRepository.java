@@ -1,6 +1,7 @@
 package com.mindfire.banking.repository;
 
 import com.mindfire.banking.entity.Customer;
+import java.util.List;
 
 /**
  * Stores customers and finds them again.
@@ -23,4 +24,11 @@ public interface CustomerRepository {
      * @return true if it is already taken
      */
     boolean existsByEmail(String email);
+
+    /**
+     * Returns every customer, in the order they were added.
+     *
+     * @return a read-only list; empty if there are no customers
+     */
+    List<Customer> findAll();
 }

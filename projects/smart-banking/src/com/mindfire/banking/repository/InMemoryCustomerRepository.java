@@ -2,6 +2,7 @@ package com.mindfire.banking.repository;
 
 import com.mindfire.banking.entity.Customer;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -26,5 +27,11 @@ public class InMemoryCustomerRepository implements CustomerRepository {
         String emailLower = email.strip().toLowerCase();
         return customers.values().stream()
                 .anyMatch(c -> c.getEmail().equals(emailLower));
+    }
+
+    @Override
+    public List<Customer> findAll() {
+        return customers.values().stream()
+                .toList();
     }
 }

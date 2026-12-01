@@ -4,6 +4,7 @@ import com.mindfire.banking.dto.CreateCustomerRequest;
 import com.mindfire.banking.dto.CustomerResponse;
 import com.mindfire.banking.exception.BankingException;
 import com.mindfire.banking.service.CustomerService;
+import java.util.List;
 import java.util.Scanner;
 
 /**
@@ -56,7 +57,8 @@ public class BankingController {
             switch (choice) {
                 case EXIT -> running = false;
                 case 1 -> createCustomer();
-                case 2, 3, 4, 5, 6, 7, 8, 9 -> System.out.println("This option is not available yet.");
+                case 2 -> viewAllCustomers();
+                case 3, 4, 5, 6, 7, 8, 9 -> System.out.println("This option is not available yet.");
                 default -> System.out.println("Invalid option: " + choice + ". Please choose 0 to 9.");
             }
         } catch (BankingException e) {
@@ -77,6 +79,26 @@ public class BankingController {
                 new CreateCustomerRequest(fullName, email, phone));
 
         System.out.println("\nCustomer created successfully. Customer ID: " + customer.id());
+    }
+
+    /**
+     * Menu option 2: prints every customer as a table.
+     */
+    private void viewAllCustomers() {
+        List<CustomerResponse> customers = customerService.getAllCustomers();
+
+        System.out.println("\n--- All customers ---");
+        if (customers.isEmpty()) {
+            System.out.println("No customers found.");
+            return;
+        }
+
+        String format = "%-8s %-25s %-30s %-12s%n";
+        System.out.printf(format, "ID", "NAME", "EMAIL", "PHONE");
+        for (CustomerResponse customer : customers) {
+            System.out.printf(format, customer.id(), customer.fullName(), customer.email(), customer.phone());
+        }
+        System.out.println("Total: " + customers.size());
     }
 
     /**

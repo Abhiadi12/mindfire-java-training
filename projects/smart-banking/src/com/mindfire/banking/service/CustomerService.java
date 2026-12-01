@@ -2,6 +2,7 @@ package com.mindfire.banking.service;
 
 import com.mindfire.banking.dto.CreateCustomerRequest;
 import com.mindfire.banking.dto.CustomerResponse;
+import java.util.List;
 
 /**
  * Customer use cases offered to the controller.
@@ -24,4 +25,11 @@ public interface CustomerService {
      *                                                                   used
      */
     CustomerResponse createCustomer(CreateCustomerRequest request);
+
+    /**
+     * Returns all customers, in the order they were created.
+     *
+     * @return the customers; empty if there are none
+     */
+    List<CustomerResponse> getAllCustomers();
 }

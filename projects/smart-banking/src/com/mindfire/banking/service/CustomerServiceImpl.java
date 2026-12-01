@@ -8,6 +8,7 @@ import com.mindfire.banking.repository.CustomerRepository;
 import com.mindfire.banking.util.IdGenerator;
 import com.mindfire.banking.validation.CustomerValidator;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * Applies the customer rules: check the input, refuse duplicate emails, then
@@ -52,5 +53,12 @@ public class CustomerServiceImpl implements CustomerService {
                 LocalDateTime.now());
 
         return CustomerResponse.from(customerRepository.save(customer));
+    }
+
+    @Override
+    public List<CustomerResponse> getAllCustomers() {
+        return customerRepository.findAll().stream()
+                .map(CustomerResponse::from)
+                .toList();
     }
 }
