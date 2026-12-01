@@ -58,8 +58,8 @@ public class BankingController {
                 case EXIT -> running = false;
                 case 1 -> createCustomer();
                 case 2 -> viewAllCustomers();
-                case 3, 4, 5, 6, 7, 8, 9 -> System.out.println("This option is not available yet.");
-                default -> System.out.println("Invalid option: " + choice + ". Please choose 0 to 9.");
+                case 3, 4, 5, 6, 7, 8 -> System.out.println("This option is not available yet.");
+                default -> System.out.println("Invalid option: " + choice + ". Please choose 0 to 8.");
             }
         } catch (BankingException e) {
             System.out.println("Error: " + e.getMessage());
@@ -109,13 +109,12 @@ public class BankingController {
         System.out.println("------------- MENU -------------");
         System.out.println("1. Create customer");
         System.out.println("2. View all customers");
-        System.out.println("3. Update customer contact");
-        System.out.println("4. Create account");
-        System.out.println("5. Check balance");
-        System.out.println("6. Deposit");
-        System.out.println("7. Withdraw");
-        System.out.println("8. Transfer");
-        System.out.println("9. View transaction history");
+        System.out.println("3. Create account");
+        System.out.println("4. Check balance");
+        System.out.println("5. Deposit");
+        System.out.println("6. Withdraw");
+        System.out.println("7. Transfer");
+        System.out.println("8. View transaction history");
         System.out.println("0. Exit");
         System.out.println("--------------------------------");
     }

@@ -7,25 +7,20 @@ import java.util.Objects;
  * A person who banks with us.
  *
  * <p>
- * Relationship: Customer 1 — 1 Account. The link is stored on the
- * Account side
- * ({@code Account.customerId}), so Customer knows nothing about accounts and
- * moving
+ * Relationship: Customer 1 — 1 Account. The link is stored on the Account side
+ * ({@code Account.customerId}), so Customer knows nothing about accounts.
  *
  * <p>
- * Id, full name and creation time never change. Email and phone can change, but
- * only
- * through {@link #updateEmail(String)} and {@link #updatePhone(String)}, which
- * re-check them.
+ * Fully immutable: all fields are final and there are no setters.
  * Two customers are equal when their ids match.
  */
 public final class Customer {
 
     private final String id;
     private final String fullName;
+    private final String email;
+    private final String phone;
     private final LocalDateTime createdAt;
-    private String email;
-    private String phone;
 
     /**
      * Creates a customer. The email is stored in lower case.
@@ -80,28 +75,6 @@ public final class Customer {
      */
     public LocalDateTime getCreatedAt() {
         return createdAt;
-    }
-
-    /**
-     * Changes the email address. A business-named method is used instead of a
-     * setter,
-     * so only the details a bank allows to change can change.
-     *
-     * @param newEmail the new email address, stored in lower case
-     * @throws IllegalArgumentException if the value is null or blank
-     */
-    public void updateEmail(String newEmail) {
-        this.email = requireText(newEmail, "email").toLowerCase();
-    }
-
-    /**
-     * Changes the phone number.
-     *
-     * @param newPhone the new phone number
-     * @throws IllegalArgumentException if the value is null or blank
-     */
-    public void updatePhone(String newPhone) {
-        this.phone = requireText(newPhone, "phone");
     }
 
     /**
