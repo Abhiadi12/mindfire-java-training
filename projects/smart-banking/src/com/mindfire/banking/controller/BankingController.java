@@ -1,9 +1,14 @@
 package com.mindfire.banking.controller;
 
+import com.mindfire.banking.dto.CreateCustomerRequest;
+import com.mindfire.banking.dto.CustomerResponse;
+import com.mindfire.banking.exception.BankingException;
+import com.mindfire.banking.service.CustomerService;
 import java.util.Scanner;
 
 /**
- * Console menu of the app. It reads the user's choice and runs the matching option.
+ * Console menu of the app. It reads the user's choice and runs the matching
+ * option.
  *
  * <p>
  * The controller only talks to the user. Business rules will live in services,
@@ -14,16 +19,19 @@ public class BankingController {
     private static final int EXIT = 0;
 
     private final Scanner scanner;
+    private final CustomerService customerService;
     private boolean running;
 
     /**
-     * Creates the controller. The Scanner is passed in from Main instead of being
-     * created here, so Main decides where input comes from.
+     * Creates the controller. Everything it needs is passed in from Main,
+     * so Main decides where input comes from and which services are used.
      *
-     * @param scanner reads what the user types
+     * @param scanner         reads what the user types
+     * @param customerService customer use cases
      */
-    public BankingController(Scanner scanner) {
+    public BankingController(Scanner scanner, CustomerService customerService) {
         this.scanner = scanner;
+        this.customerService = customerService;
     }
 
     /**
@@ -40,14 +48,35 @@ public class BankingController {
     }
 
     /**
-     * Runs the option the user picked.
+     * Runs the option the user picked. A business error is shown as a message,
+     * and the menu appears again.
      */
     private void handle(int choice) {
-        switch (choice) {
-            case EXIT -> running = false;
-            case 1, 2, 3, 4, 5, 6, 7, 8, 9 -> System.out.println("This option is not available yet.");
-            default -> System.out.println("Invalid option: " + choice + ". Please choose 0 to 9.");
+        try {
+            switch (choice) {
+                case EXIT -> running = false;
+                case 1 -> createCustomer();
+                case 2, 3, 4, 5, 6, 7, 8, 9 -> System.out.println("This option is not available yet.");
+                default -> System.out.println("Invalid option: " + choice + ". Please choose 0 to 9.");
+            }
+        } catch (BankingException e) {
+            System.out.println("Error: " + e.getMessage());
         }
+    }
+
+    /**
+     * Menu option 1: reads the customer's details and registers them.
+     */
+    private void createCustomer() {
+        System.out.println("\n--- Create customer ---");
+        String fullName = readLine("Full name : ");
+        String email = readLine("Email     : ");
+        String phone = readLine("Phone     : ");
+
+        CustomerResponse customer = customerService.createCustomer(
+                new CreateCustomerRequest(fullName, email, phone));
+
+        System.out.println("\nCustomer created successfully. Customer ID: " + customer.id());
     }
 
     /**
@@ -70,7 +99,19 @@ public class BankingController {
     }
 
     /**
-     * Asks until the user types a whole number. If the input ends (Ctrl+D), it returns Exit.
+     * Reads one line of text. Returns an empty string if the input ends (Ctrl+D).
+     *
+     * @param prompt text shown before reading
+     * @return what the user typed, without leading or trailing spaces
+     */
+    private String readLine(String prompt) {
+        System.out.print(prompt);
+        return scanner.hasNextLine() ? scanner.nextLine().strip() : "";
+    }
+
+    /**
+     * Asks until the user types a whole number. If the input ends (Ctrl+D), it
+     * returns Exit.
      *
      * @param prompt text shown before reading
      * @return the number typed
