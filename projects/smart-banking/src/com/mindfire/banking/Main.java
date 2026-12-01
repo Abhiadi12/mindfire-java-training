@@ -6,10 +6,14 @@ import com.mindfire.banking.repository.AccountRepository;
 import com.mindfire.banking.repository.CustomerRepository;
 import com.mindfire.banking.repository.InMemoryAccountRepository;
 import com.mindfire.banking.repository.InMemoryCustomerRepository;
+import com.mindfire.banking.repository.InMemoryTransactionRepository;
+import com.mindfire.banking.repository.TransactionRepository;
 import com.mindfire.banking.service.AccountService;
 import com.mindfire.banking.service.AccountServiceImpl;
 import com.mindfire.banking.service.CustomerService;
 import com.mindfire.banking.service.CustomerServiceImpl;
+import com.mindfire.banking.service.TransactionService;
+import com.mindfire.banking.service.TransactionServiceImpl;
 import com.mindfire.banking.util.AccountNumberGenerator;
 import com.mindfire.banking.util.IdGenerator;
 import com.mindfire.banking.validation.CustomerValidator;
@@ -43,15 +47,21 @@ public final class Main {
 
         CustomerRepository customerRepository = new InMemoryCustomerRepository();
         AccountRepository accountRepository = new InMemoryAccountRepository();
+        TransactionRepository transactionRepository = new InMemoryTransactionRepository();
+
+        IdGenerator transactionIdGenerator = new IdGenerator("TXN");
 
         CustomerService customerService = new CustomerServiceImpl(
                 customerRepository, new CustomerValidator(), new IdGenerator("CUS"));
         AccountService accountService = new AccountServiceImpl(
-                accountRepository, customerRepository, bank,
-                new IdGenerator("ACC"), new AccountNumberGenerator(bank.getCode()));
+                accountRepository, customerRepository, transactionRepository, bank,
+                new IdGenerator("ACC"), new AccountNumberGenerator(bank.getCode()), transactionIdGenerator);
+        TransactionService transactionService = new TransactionServiceImpl(
+                accountRepository, transactionRepository, transactionIdGenerator);
 
         try (Scanner scanner = new Scanner(System.in)) {
-            BankingController controller = new BankingController(scanner, customerService, accountService);
+            BankingController controller = new BankingController(
+                    scanner, customerService, accountService, transactionService);
             controller.start();
         }
     }

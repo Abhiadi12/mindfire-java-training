@@ -4,11 +4,14 @@ import com.mindfire.banking.dto.AccountResponse;
 import com.mindfire.banking.dto.CreateAccountRequest;
 import com.mindfire.banking.dto.CreateCustomerRequest;
 import com.mindfire.banking.dto.CustomerResponse;
+import com.mindfire.banking.dto.DepositRequest;
+import com.mindfire.banking.dto.TransactionResponse;
 import com.mindfire.banking.enums.AccountType;
 import com.mindfire.banking.exception.BadInputException;
 import com.mindfire.banking.exception.BankingException;
 import com.mindfire.banking.service.AccountService;
 import com.mindfire.banking.service.CustomerService;
+import com.mindfire.banking.service.TransactionService;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Scanner;
@@ -28,20 +31,24 @@ public class BankingController {
     private final Scanner scanner;
     private final CustomerService customerService;
     private final AccountService accountService;
+    private final TransactionService transactionService;
     private boolean running;
 
     /**
      * Creates the controller. Everything it needs is passed in from Main,
      * so Main decides where input comes from and which services are used.
      *
-     * @param scanner         reads what the user types
-     * @param customerService customer use cases
-     * @param accountService  account use cases
+     * @param scanner            reads what the user types
+     * @param customerService    customer use cases
+     * @param accountService     account use cases
+     * @param transactionService money movement use cases
      */
-    public BankingController(Scanner scanner, CustomerService customerService, AccountService accountService) {
+    public BankingController(Scanner scanner, CustomerService customerService,
+            AccountService accountService, TransactionService transactionService) {
         this.scanner = scanner;
         this.customerService = customerService;
         this.accountService = accountService;
+        this.transactionService = transactionService;
     }
 
     /**
@@ -69,7 +76,8 @@ public class BankingController {
                 case 2 -> viewAllCustomers();
                 case 3 -> createAccount();
                 case 4 -> checkBalance();
-                case 5, 6, 7, 8 -> System.out.println("This option is not available yet.");
+                case 5 -> deposit();
+                case 6, 7, 8 -> System.out.println("This option is not available yet.");
                 default -> System.out.println("Invalid option: " + choice + ". Please choose 0 to 8.");
             }
         } catch (BankingException e) {
@@ -144,6 +152,22 @@ public class BankingController {
         System.out.println("Type           : " + account.type().getDisplayName());
         System.out.println("Status         : " + account.status());
         System.out.println("Balance        : " + account.balance());
+    }
+
+    /**
+     * Menu option 5: puts money into an account.
+     */
+    private void deposit() {
+        System.out.println("\n--- Deposit ---");
+        String accountNumber = readLine("Account number : ");
+        BigDecimal amount = readAmount("Amount         : ", "Amount");
+
+        TransactionResponse transaction = transactionService.deposit(new DepositRequest(accountNumber, amount));
+
+        System.out.println("\nDeposit successful.");
+        System.out.println("Transaction ID : " + transaction.transactionId());
+        System.out.println("Amount         : " + transaction.amount());
+        System.out.println("New balance    : " + transaction.balanceAfter());
     }
 
     /**
