@@ -4,6 +4,7 @@ import com.mindfire.banking.enums.AccountStatus;
 import com.mindfire.banking.enums.AccountType;
 import com.mindfire.banking.exception.AccountClosedException;
 import com.mindfire.banking.exception.BadInputException;
+import com.mindfire.banking.exception.InsufficientFundsException;
 import com.mindfire.banking.util.MoneyUtils;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -110,17 +111,18 @@ public final class Account {
      *
      * @param amount amount to take out, greater than zero with at most 2 decimals
      * @return the balance after the debit
-     * @throws IllegalStateException    if the status does not allow transactions or
-     *                                  funds are insufficient
-     * @throws IllegalArgumentException if the amount is not a valid positive amount
+     * @throws AccountClosedException     if the status does not allow transactions
+     * @throws BadInputException          if the amount is not a valid positive
+     *                                    amount
+     * @throws InsufficientFundsException if the balance would drop below the
+     *                                    minimum
      */
     public BigDecimal debit(BigDecimal amount) {
         requireTransactionsAllowed();
         BigDecimal value = MoneyUtils.requirePositive(amount, "amount");
         BigDecimal newBalance = balance.subtract(value);
         if (newBalance.compareTo(type.getMinimumBalance()) < 0) {
-            throw new IllegalStateException("Insufficient funds: balance " + balance
-                    + ", requested " + value + ", minimum balance " + type.getMinimumBalance());
+            throw new InsufficientFundsException(balance, value, type.getMinimumBalance());
         }
         balance = newBalance;
         return balance;

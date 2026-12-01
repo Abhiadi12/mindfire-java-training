@@ -6,6 +6,7 @@ import com.mindfire.banking.dto.CreateCustomerRequest;
 import com.mindfire.banking.dto.CustomerResponse;
 import com.mindfire.banking.dto.DepositRequest;
 import com.mindfire.banking.dto.TransactionResponse;
+import com.mindfire.banking.dto.WithdrawRequest;
 import com.mindfire.banking.enums.AccountType;
 import com.mindfire.banking.exception.BadInputException;
 import com.mindfire.banking.exception.BankingException;
@@ -77,7 +78,8 @@ public class BankingController {
                 case 3 -> createAccount();
                 case 4 -> checkBalance();
                 case 5 -> deposit();
-                case 6, 7, 8 -> System.out.println("This option is not available yet.");
+                case 6 -> withdraw();
+                case 7, 8 -> System.out.println("This option is not available yet.");
                 default -> System.out.println("Invalid option: " + choice + ". Please choose 0 to 8.");
             }
         } catch (BankingException e) {
@@ -165,6 +167,22 @@ public class BankingController {
         TransactionResponse transaction = transactionService.deposit(new DepositRequest(accountNumber, amount));
 
         System.out.println("\nDeposit successful.");
+        System.out.println("Transaction ID : " + transaction.transactionId());
+        System.out.println("Amount         : " + transaction.amount());
+        System.out.println("New balance    : " + transaction.balanceAfter());
+    }
+
+    /**
+     * Menu option 6: takes money out of an account.
+     */
+    private void withdraw() {
+        System.out.println("\n--- Withdraw ---");
+        String accountNumber = readLine("Account number : ");
+        BigDecimal amount = readAmount("Amount         : ", "Amount");
+
+        TransactionResponse transaction = transactionService.withdraw(new WithdrawRequest(accountNumber, amount));
+
+        System.out.println("\nWithdrawal successful.");
         System.out.println("Transaction ID : " + transaction.transactionId());
         System.out.println("Amount         : " + transaction.amount());
         System.out.println("New balance    : " + transaction.balanceAfter());

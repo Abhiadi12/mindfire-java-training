@@ -2,10 +2,12 @@ package com.mindfire.banking.service;
 
 import com.mindfire.banking.dto.DepositRequest;
 import com.mindfire.banking.dto.TransactionResponse;
+import com.mindfire.banking.dto.WithdrawRequest;
 import com.mindfire.banking.entity.Account;
 import com.mindfire.banking.entity.Transaction;
 import com.mindfire.banking.enums.TransactionType;
 import com.mindfire.banking.exception.BadInputException;
+import com.mindfire.banking.exception.InsufficientFundsException;
 import com.mindfire.banking.exception.ResourceNotFoundException;
 import com.mindfire.banking.repository.AccountRepository;
 import com.mindfire.banking.repository.TransactionRepository;
@@ -49,6 +51,42 @@ public class TransactionServiceImpl implements TransactionService {
                 transactionIdGenerator.nextId(),
                 account.getId(),
                 TransactionType.DEPOSIT,
+                request.amount(),
+                newBalance,
+                null,
+                null,
+                LocalDateTime.now());
+
+        accountRepository.save(account);
+        transactionRepository.save(transaction);
+        return TransactionResponse.from(transaction, account.getAccountNumber());
+    }
+
+    @Override
+    public TransactionResponse withdraw(WithdrawRequest request) {
+        Account account = findAccount(request.accountNumber());
+
+        BigDecimal newBalance;
+        try {
+            newBalance = account.debit(request.amount());
+        } catch (InsufficientFundsException e) {
+            transactionRepository.save(Transaction.failed(
+                    transactionIdGenerator.nextId(),
+                    account.getId(),
+                    TransactionType.WITHDRAWAL,
+                    request.amount(),
+                    account.getBalance(),
+                    null,
+                    null,
+                    e.getMessage(),
+                    LocalDateTime.now()));
+            throw e;
+        }
+
+        Transaction transaction = Transaction.success(
+                transactionIdGenerator.nextId(),
+                account.getId(),
+                TransactionType.WITHDRAWAL,
                 request.amount(),
                 newBalance,
                 null,
