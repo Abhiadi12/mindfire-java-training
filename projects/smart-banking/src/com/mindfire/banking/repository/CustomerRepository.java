@@ -2,6 +2,7 @@ package com.mindfire.banking.repository;
 
 import com.mindfire.banking.entity.Customer;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Stores customers and finds them again.
@@ -31,4 +32,12 @@ public interface CustomerRepository {
      * @return a read-only list; empty if there are no customers
      */
     List<Customer> findAll();
+
+    /**
+     * Finds a customer by id.
+     *
+     * @param id the customer id, for example "CUS-1"
+     * @return the customer, or empty if no customer has this id
+     */
+    Optional<Customer> findById(String id);
 }

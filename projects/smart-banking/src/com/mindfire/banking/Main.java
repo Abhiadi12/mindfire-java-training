@@ -1,10 +1,16 @@
 package com.mindfire.banking;
 
 import com.mindfire.banking.controller.BankingController;
+import com.mindfire.banking.entity.Bank;
+import com.mindfire.banking.repository.AccountRepository;
 import com.mindfire.banking.repository.CustomerRepository;
+import com.mindfire.banking.repository.InMemoryAccountRepository;
 import com.mindfire.banking.repository.InMemoryCustomerRepository;
+import com.mindfire.banking.service.AccountService;
+import com.mindfire.banking.service.AccountServiceImpl;
 import com.mindfire.banking.service.CustomerService;
 import com.mindfire.banking.service.CustomerServiceImpl;
+import com.mindfire.banking.util.AccountNumberGenerator;
 import com.mindfire.banking.util.IdGenerator;
 import com.mindfire.banking.validation.CustomerValidator;
 import java.util.Scanner;
@@ -33,12 +39,19 @@ public final class Main {
     public static void main(String[] args) {
         System.out.println(banner());
 
+        Bank bank = new Bank("BNK-1", "Mindfire Bank", "MFB");
+
         CustomerRepository customerRepository = new InMemoryCustomerRepository();
+        AccountRepository accountRepository = new InMemoryAccountRepository();
+
         CustomerService customerService = new CustomerServiceImpl(
                 customerRepository, new CustomerValidator(), new IdGenerator("CUS"));
+        AccountService accountService = new AccountServiceImpl(
+                accountRepository, customerRepository, bank,
+                new IdGenerator("ACC"), new AccountNumberGenerator(bank.getCode()));
 
         try (Scanner scanner = new Scanner(System.in)) {
-            BankingController controller = new BankingController(scanner, customerService);
+            BankingController controller = new BankingController(scanner, customerService, accountService);
             controller.start();
         }
     }

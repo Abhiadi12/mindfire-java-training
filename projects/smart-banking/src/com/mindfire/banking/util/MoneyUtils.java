@@ -1,5 +1,6 @@
 package com.mindfire.banking.util;
 
+import com.mindfire.banking.exception.BadInputException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
@@ -26,19 +27,20 @@ public final class MoneyUtils {
     /**
      * Brings a value to 2 decimal places without changing it, so 500 becomes 500.00.
      *
-     * @param value  the amount
-     * @param field  name used in error messages, for example "amount"
+     * @param value the amount
+     * @param field name used in error messages, for example "amount"
      * @return the same value with scale 2
-     * @throws IllegalArgumentException if the value is null or has more than 2 decimal places
+     * @throws BadInputException if the value is null or has more than 2 decimal places
      */
     public static BigDecimal normalize(BigDecimal value, String field) {
         if (value == null) {
-            throw new IllegalArgumentException(field + " must not be null");
+            throw new BadInputException(capitalize(field) + " is required");
         }
         try {
             return value.setScale(SCALE, RoundingMode.UNNECESSARY);
         } catch (ArithmeticException e) {
-            throw new IllegalArgumentException(field + " can have at most " + SCALE + " decimal places: " + value);
+            throw new BadInputException(capitalize(field) + " can have at most " + SCALE
+                    + " decimal places: " + value.toPlainString());
         }
     }
 
@@ -48,12 +50,12 @@ public final class MoneyUtils {
      * @param value the amount
      * @param field name used in error messages
      * @return the amount with scale 2
-     * @throws IllegalArgumentException if the value is null, zero, negative or has more than 2 decimals
+     * @throws BadInputException if the value is null, zero, negative or has more than 2 decimals
      */
     public static BigDecimal requirePositive(BigDecimal value, String field) {
         BigDecimal normalized = normalize(value, field);
         if (normalized.signum() <= 0) {
-            throw new IllegalArgumentException(field + " must be greater than zero: " + normalized);
+            throw new BadInputException(capitalize(field) + " must be greater than zero: " + normalized);
         }
         return normalized;
     }
@@ -64,13 +66,20 @@ public final class MoneyUtils {
      * @param value the amount
      * @param field name used in error messages
      * @return the amount with scale 2
-     * @throws IllegalArgumentException if the value is null, negative or has more than 2 decimals
+     * @throws BadInputException if the value is null, negative or has more than 2 decimals
      */
     public static BigDecimal requireNonNegative(BigDecimal value, String field) {
         BigDecimal normalized = normalize(value, field);
         if (normalized.signum() < 0) {
-            throw new IllegalArgumentException(field + " must not be negative: " + normalized);
+            throw new BadInputException(capitalize(field) + " must not be negative: " + normalized);
         }
         return normalized;
+    }
+
+    /**
+     * Makes the first letter upper case, so "amount" becomes "Amount" at the start of a message.
+     */
+    private static String capitalize(String text) {
+        return Character.toUpperCase(text.charAt(0)) + text.substring(1);
     }
 }

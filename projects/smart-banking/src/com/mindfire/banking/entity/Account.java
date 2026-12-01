@@ -2,6 +2,7 @@ package com.mindfire.banking.entity;
 
 import com.mindfire.banking.enums.AccountStatus;
 import com.mindfire.banking.enums.AccountType;
+import com.mindfire.banking.exception.BadInputException;
 import com.mindfire.banking.util.MoneyUtils;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -41,8 +42,9 @@ public final class Account {
      * @param type           account type, which decides the minimum balance
      * @param openingBalance first deposit; must be at least the type's minimum balance
      * @param openedAt       when the account was opened
-     * @throws IllegalArgumentException if a value is missing, or the opening balance is
-     *                                  negative, has more than 2 decimals or is below the minimum
+     * @throws IllegalArgumentException if a required value is missing
+     * @throws BadInputException        if the opening balance is negative, has more than
+     *                                  2 decimals or is below the type's minimum
      */
     public Account(String id, String accountNumber, String customerId, String bankId,
                    AccountType type, BigDecimal openingBalance, LocalDateTime openedAt) {
@@ -53,13 +55,26 @@ public final class Account {
         this.type = Objects.requireNonNull(type, "account type must not be null");
         this.openedAt = Objects.requireNonNull(openedAt, "openedAt must not be null");
 
+        this.balance = checkOpeningBalance(type, openingBalance);
+        this.status = AccountStatus.ACTIVE;
+    }
+
+    /**
+     * Checks an opening balance for the given account type. The constructor uses it, and the
+     * service can call it first, so no id or account number is used up by a refused request.
+     *
+     * @param type           the account type
+     * @param openingBalance the amount to check
+     * @return the amount with 2 decimal places
+     * @throws BadInputException if the amount is negative, has more than 2 decimals or is below the minimum
+     */
+    public static BigDecimal checkOpeningBalance(AccountType type, BigDecimal openingBalance) {
         BigDecimal opening = MoneyUtils.requireNonNegative(openingBalance, "opening balance");
         if (opening.compareTo(type.getMinimumBalance()) < 0) {
-            throw new IllegalArgumentException("Opening balance for " + type.getDisplayName()
+            throw new BadInputException("Opening balance for " + type.getDisplayName()
                     + " must be at least " + type.getMinimumBalance());
         }
-        this.balance = opening;
-        this.status = AccountStatus.ACTIVE;
+        return opening;
     }
 
     /**

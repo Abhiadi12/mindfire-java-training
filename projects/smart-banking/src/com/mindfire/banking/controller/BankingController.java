@@ -1,9 +1,15 @@
 package com.mindfire.banking.controller;
 
+import com.mindfire.banking.dto.AccountResponse;
+import com.mindfire.banking.dto.CreateAccountRequest;
 import com.mindfire.banking.dto.CreateCustomerRequest;
 import com.mindfire.banking.dto.CustomerResponse;
+import com.mindfire.banking.enums.AccountType;
+import com.mindfire.banking.exception.BadInputException;
 import com.mindfire.banking.exception.BankingException;
+import com.mindfire.banking.service.AccountService;
 import com.mindfire.banking.service.CustomerService;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Scanner;
 
@@ -21,6 +27,7 @@ public class BankingController {
 
     private final Scanner scanner;
     private final CustomerService customerService;
+    private final AccountService accountService;
     private boolean running;
 
     /**
@@ -29,10 +36,12 @@ public class BankingController {
      *
      * @param scanner         reads what the user types
      * @param customerService customer use cases
+     * @param accountService  account use cases
      */
-    public BankingController(Scanner scanner, CustomerService customerService) {
+    public BankingController(Scanner scanner, CustomerService customerService, AccountService accountService) {
         this.scanner = scanner;
         this.customerService = customerService;
+        this.accountService = accountService;
     }
 
     /**
@@ -58,7 +67,8 @@ public class BankingController {
                 case EXIT -> running = false;
                 case 1 -> createCustomer();
                 case 2 -> viewAllCustomers();
-                case 3, 4, 5, 6, 7, 8 -> System.out.println("This option is not available yet.");
+                case 3 -> createAccount();
+                case 4, 5, 6, 7, 8 -> System.out.println("This option is not available yet.");
                 default -> System.out.println("Invalid option: " + choice + ". Please choose 0 to 8.");
             }
         } catch (BankingException e) {
@@ -99,6 +109,64 @@ public class BankingController {
             System.out.printf(format, customer.id(), customer.fullName(), customer.email(), customer.phone());
         }
         System.out.println("Total: " + customers.size());
+    }
+
+    /**
+     * Menu option 3: opens an account for an existing customer.
+     */
+    private void createAccount() {
+        System.out.println("\n--- Create account ---");
+        String customerId = readLine("Customer ID     : ");
+        AccountType type = readAccountType();
+        BigDecimal openingBalance = readAmount("Opening balance : ", "Opening balance");
+
+        AccountResponse account = accountService.createAccount(
+                new CreateAccountRequest(customerId, type, openingBalance));
+
+        System.out.println("\nAccount created successfully.");
+        System.out.println("Account number : " + account.accountNumber());
+        System.out.println("Customer       : " + account.customerId());
+        System.out.println("Type           : " + account.type().getDisplayName());
+        System.out.println("Balance        : " + account.balance());
+    }
+
+    /**
+     * Lists the account types from the AccountType enum and reads the user's
+     * choice.
+     * A new type added to the enum shows up here without changing this method.
+     *
+     * @return the chosen type
+     * @throws BadInputException if the number is not in the list
+     */
+    private AccountType readAccountType() {
+        AccountType[] types = AccountType.values();
+        System.out.println("\nAccount types:");
+        for (int i = 0; i < types.length; i++) {
+            System.out.println((i + 1) + ". " + types[i].getDisplayName()
+                    + " (minimum balance " + types[i].getMinimumBalance() + ")");
+        }
+        int choice = readInt("Choose type     : ");
+        if (choice < 1 || choice > types.length) {
+            throw new BadInputException("Invalid account type: choose 1 to " + types.length);
+        }
+        return types[choice - 1];
+    }
+
+    /**
+     * Reads a money amount typed as text, for example "5000" or "250.50".
+     *
+     * @param prompt text shown before reading
+     * @param field  name used in the error message
+     * @return the amount
+     * @throws BadInputException if the text is not a number
+     */
+    private BigDecimal readAmount(String prompt, String field) {
+        String input = readLine(prompt);
+        try {
+            return new BigDecimal(input);
+        } catch (NumberFormatException e) {
+            throw new BadInputException(field + " must be a number");
+        }
     }
 
     /**

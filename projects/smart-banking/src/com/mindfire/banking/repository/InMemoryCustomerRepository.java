@@ -4,6 +4,7 @@ import com.mindfire.banking.entity.Customer;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Keeps customers in a Map while the app runs. Data is lost when the app stops.
@@ -33,5 +34,10 @@ public class InMemoryCustomerRepository implements CustomerRepository {
     public List<Customer> findAll() {
         return customers.values().stream()
                 .toList();
+    }
+
+    @Override
+    public Optional<Customer> findById(String id) {
+        return Optional.ofNullable(customers.get(id));
     }
 }
