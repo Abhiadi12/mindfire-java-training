@@ -30,4 +30,14 @@ public interface AccountService {
      *                                                                   not allowed
      */
     AccountResponse createAccount(CreateAccountRequest request);
+
+    /**
+     * Finds an account so its balance can be shown.
+     *
+     * @param accountNumber for example "MFB0000000001" (case does not matter)
+     * @return the account details, including the balance
+     * @throws com.mindfire.banking.exception.BadInputException         if the account number is empty
+     * @throws com.mindfire.banking.exception.ResourceNotFoundException if no account has this number
+     */
+    AccountResponse getAccount(String accountNumber);
 }

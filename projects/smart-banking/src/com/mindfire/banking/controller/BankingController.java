@@ -68,7 +68,8 @@ public class BankingController {
                 case 1 -> createCustomer();
                 case 2 -> viewAllCustomers();
                 case 3 -> createAccount();
-                case 4, 5, 6, 7, 8 -> System.out.println("This option is not available yet.");
+                case 4 -> checkBalance();
+                case 5, 6, 7, 8 -> System.out.println("This option is not available yet.");
                 default -> System.out.println("Invalid option: " + choice + ". Please choose 0 to 8.");
             }
         } catch (BankingException e) {
@@ -127,6 +128,21 @@ public class BankingController {
         System.out.println("Account number : " + account.accountNumber());
         System.out.println("Customer       : " + account.customerId());
         System.out.println("Type           : " + account.type().getDisplayName());
+        System.out.println("Balance        : " + account.balance());
+    }
+
+    /**
+     * Menu option 4: shows the balance of an account.
+     */
+    private void checkBalance() {
+        System.out.println("\n--- Check balance ---");
+        String accountNumber = readLine("Account number : ");
+
+        AccountResponse account = accountService.getAccount(accountNumber);
+
+        System.out.println("\nAccount number : " + account.accountNumber());
+        System.out.println("Type           : " + account.type().getDisplayName());
+        System.out.println("Status         : " + account.status());
         System.out.println("Balance        : " + account.balance());
     }
 

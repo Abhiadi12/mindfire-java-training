@@ -1,6 +1,7 @@
 package com.mindfire.banking.repository;
 
 import com.mindfire.banking.entity.Account;
+import java.util.Optional;
 
 /**
  * Stores accounts and finds them again.
@@ -24,4 +25,12 @@ public interface AccountRepository {
      * @return true if the customer already has an account
      */
     boolean existsByCustomerId(String customerId);
+
+    /**
+     * Finds an account by the number shown to the customer.
+     *
+     * @param accountNumber for example "MFB0000000001"
+     * @return the account, or empty if no account has this number
+     */
+    Optional<Account> findByAccountNumber(String accountNumber);
 }

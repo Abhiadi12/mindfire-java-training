@@ -79,4 +79,17 @@ public class AccountServiceImpl implements AccountService {
 
         return AccountResponse.from(accountRepository.save(account));
     }
+
+    @Override
+    public AccountResponse getAccount(String accountNumber) {
+        if (accountNumber == null || accountNumber.isBlank()) {
+            throw new BadInputException("Account number is required");
+        }
+
+        String number = accountNumber.strip().toUpperCase();
+        Account account = accountRepository.findByAccountNumber(number)
+                .orElseThrow(() -> new ResourceNotFoundException("Account", number));
+
+        return AccountResponse.from(account);
+    }
 }
