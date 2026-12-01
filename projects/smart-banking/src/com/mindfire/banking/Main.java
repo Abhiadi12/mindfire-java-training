@@ -57,7 +57,7 @@ public final class Main {
                 accountRepository, customerRepository, transactionRepository, bank,
                 new IdGenerator("ACC"), new AccountNumberGenerator(bank.getCode()), transactionIdGenerator);
         TransactionService transactionService = new TransactionServiceImpl(
-                accountRepository, transactionRepository, transactionIdGenerator);
+                accountRepository, transactionRepository, transactionIdGenerator, new IdGenerator("TRF"));
 
         try (Scanner scanner = new Scanner(System.in)) {
             BankingController controller = new BankingController(

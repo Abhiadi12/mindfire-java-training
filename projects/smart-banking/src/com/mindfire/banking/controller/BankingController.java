@@ -6,6 +6,8 @@ import com.mindfire.banking.dto.CreateCustomerRequest;
 import com.mindfire.banking.dto.CustomerResponse;
 import com.mindfire.banking.dto.DepositRequest;
 import com.mindfire.banking.dto.TransactionResponse;
+import com.mindfire.banking.dto.TransferRequest;
+import com.mindfire.banking.dto.TransferResponse;
 import com.mindfire.banking.dto.WithdrawRequest;
 import com.mindfire.banking.enums.AccountType;
 import com.mindfire.banking.exception.BadInputException;
@@ -79,7 +81,8 @@ public class BankingController {
                 case 4 -> checkBalance();
                 case 5 -> deposit();
                 case 6 -> withdraw();
-                case 7, 8 -> System.out.println("This option is not available yet.");
+                case 7 -> transfer();
+                case 8 -> System.out.println("This option is not available yet.");
                 default -> System.out.println("Invalid option: " + choice + ". Please choose 0 to 8.");
             }
         } catch (BankingException e) {
@@ -186,6 +189,25 @@ public class BankingController {
         System.out.println("Transaction ID : " + transaction.transactionId());
         System.out.println("Amount         : " + transaction.amount());
         System.out.println("New balance    : " + transaction.balanceAfter());
+    }
+
+    /**
+     * Menu option 7: moves money from one account to another.
+     */
+    private void transfer() {
+        System.out.println("\n--- Transfer ---");
+        String from = readLine("From account : ");
+        String to = readLine("To account   : ");
+        BigDecimal amount = readAmount("Amount       : ", "Amount");
+
+        TransferResponse transfer = transactionService.transfer(new TransferRequest(from, to, amount));
+
+        System.out.println("\nTransfer successful.");
+        System.out.println("Reference    : " + transfer.referenceId());
+        System.out.println("From         : " + transfer.fromAccountNumber());
+        System.out.println("To           : " + transfer.toAccountNumber());
+        System.out.println("Amount       : " + transfer.amount());
+        System.out.println("Your balance : " + transfer.fromBalanceAfter());
     }
 
     /**

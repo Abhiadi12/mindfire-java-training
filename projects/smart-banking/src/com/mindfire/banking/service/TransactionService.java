@@ -2,6 +2,8 @@ package com.mindfire.banking.service;
 
 import com.mindfire.banking.dto.DepositRequest;
 import com.mindfire.banking.dto.TransactionResponse;
+import com.mindfire.banking.dto.TransferRequest;
+import com.mindfire.banking.dto.TransferResponse;
 import com.mindfire.banking.dto.WithdrawRequest;
 
 /**
@@ -33,4 +35,18 @@ public interface TransactionService {
      * @throws com.mindfire.banking.exception.InsufficientFundsException if the balance would drop below the minimum
      */
     TransactionResponse withdraw(WithdrawRequest request);
+
+    /**
+     * Moves money from one account to another. Records TRANSFER_OUT on the sender and
+     * TRANSFER_IN on the receiver, both with the same reference id.
+     * If the sender does not have enough money, a FAILED TRANSFER_OUT is recorded and nothing moves.
+     *
+     * @param request sender, receiver and amount
+     * @return the transfer reference and the sender's new balance
+     * @throws com.mindfire.banking.exception.BadInputException           if input is invalid or both accounts are the same
+     * @throws com.mindfire.banking.exception.ResourceNotFoundException   if either account does not exist
+     * @throws com.mindfire.banking.exception.AccountClosedException      if either account is closed
+     * @throws com.mindfire.banking.exception.InsufficientFundsException if the sender would drop below the minimum
+     */
+    TransferResponse transfer(TransferRequest request);
 }
