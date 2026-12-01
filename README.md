@@ -8,7 +8,11 @@ My practice code and notes for the Mindfire Java training: Core Java first, then
 mindfire-java-training/
 ├── core-java/          # one folder per topic, added as each day is learned
 │   ├── 01-oops/
-│   └── 02-generics/
+│   ├── 02-generics/
+│   └── 04-collections/
+│       └── map/
+├── projects/
+│   └── smart-banking/  # console banking app: ./build.sh run
 └── spring-boot/        # Spring Boot projects (added after Core Java)
 ```
 
@@ -18,6 +22,7 @@ mindfire-java-training/
 |-----|-------|--------|
 | 01 | [OOP: encapsulation, inheritance, polymorphism, abstraction](core-java/01-oops/) | 🟨 |
 | 02 | [Generics: type safety, generic classes & methods, wildcards](core-java/02-generics/) | 🟨 |
+| 04 | [Collections: HashMap, LinkedHashMap, TreeMap](core-java/04-collections/) | 🟨 |
 
 ⬜ not started · 🟨 in progress · ✅ done
 
