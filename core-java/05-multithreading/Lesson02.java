@@ -16,6 +16,7 @@ class MonitorLockExample {
         try {
             System.out.println("inside task1");
             Thread.sleep(10000); // sleeps 10 s and still HOLDS the lock
+            System.out.println("task1, after sleep");
         } catch (Exception e) {
         }
     }
