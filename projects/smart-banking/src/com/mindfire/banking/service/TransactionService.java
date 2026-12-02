@@ -5,6 +5,7 @@ import com.mindfire.banking.dto.TransactionResponse;
 import com.mindfire.banking.dto.TransferRequest;
 import com.mindfire.banking.dto.TransferResponse;
 import com.mindfire.banking.dto.WithdrawRequest;
+import java.util.List;
 
 /**
  * Money movement use cases offered to the controller.
@@ -49,4 +50,14 @@ public interface TransactionService {
      * @throws com.mindfire.banking.exception.InsufficientFundsException if the sender would drop below the minimum
      */
     TransferResponse transfer(TransferRequest request);
+
+    /**
+     * Returns every transaction of an account, oldest first, including FAILED attempts.
+     *
+     * @param accountNumber for example "MFB0000000001" (case does not matter)
+     * @return the transactions; empty if there are none
+     * @throws com.mindfire.banking.exception.BadInputException         if the account number is empty
+     * @throws com.mindfire.banking.exception.ResourceNotFoundException if the account does not exist
+     */
+    List<TransactionResponse> getHistory(String accountNumber);
 }

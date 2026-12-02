@@ -18,6 +18,8 @@ import com.mindfire.banking.util.IdGenerator;
 import com.mindfire.banking.util.MoneyUtils;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.List;
 
 /**
  * Moves money and records every movement as a Transaction.
@@ -156,6 +158,16 @@ public class TransactionServiceImpl implements TransactionService {
 
         return new TransferResponse(referenceId, from.getAccountNumber(), to.getAccountNumber(),
                 out.getAmount(), fromBalance);
+    }
+
+    @Override
+    public List<TransactionResponse> getHistory(String accountNumber) {
+        Account account = findAccount(accountNumber);
+
+        return transactionRepository.findByAccountId(account.getId()).stream()
+                .sorted((a, b) -> a.getTimestamp().compareTo(b.getTimestamp()))
+                .map(transaction -> TransactionResponse.from(transaction, account.getAccountNumber()))
+                .toList();
     }
 
     /**

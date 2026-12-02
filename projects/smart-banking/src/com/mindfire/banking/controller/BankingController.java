@@ -10,12 +10,15 @@ import com.mindfire.banking.dto.TransferRequest;
 import com.mindfire.banking.dto.TransferResponse;
 import com.mindfire.banking.dto.WithdrawRequest;
 import com.mindfire.banking.enums.AccountType;
+import com.mindfire.banking.enums.TransactionStatus;
+import com.mindfire.banking.enums.TransactionType;
 import com.mindfire.banking.exception.BadInputException;
 import com.mindfire.banking.exception.BankingException;
 import com.mindfire.banking.service.AccountService;
 import com.mindfire.banking.service.CustomerService;
 import com.mindfire.banking.service.TransactionService;
 import java.math.BigDecimal;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Scanner;
 
@@ -24,12 +27,12 @@ import java.util.Scanner;
  * option.
  *
  * <p>
- * The controller only talks to the user. Business rules will live in services,
- * which are added to this class step by step.
+ * The controller only talks to the user. All business rules live in the services.
  */
 public class BankingController {
 
     private static final int EXIT = 0;
+    private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 
     private final Scanner scanner;
     private final CustomerService customerService;
@@ -82,7 +85,7 @@ public class BankingController {
                 case 5 -> deposit();
                 case 6 -> withdraw();
                 case 7 -> transfer();
-                case 8 -> System.out.println("This option is not available yet.");
+                case 8 -> viewTransactionHistory();
                 default -> System.out.println("Invalid option: " + choice + ". Please choose 0 to 8.");
             }
         } catch (BankingException e) {
@@ -208,6 +211,54 @@ public class BankingController {
         System.out.println("To           : " + transfer.toAccountNumber());
         System.out.println("Amount       : " + transfer.amount());
         System.out.println("Your balance : " + transfer.fromBalanceAfter());
+    }
+
+    /**
+     * Menu option 8: prints every transaction of an account, oldest first, like a bank statement.
+     */
+    private void viewTransactionHistory() {
+        String accountNumber = readLine("\nAccount number : ");
+        List<TransactionResponse> history = transactionService.getHistory(accountNumber);
+
+        System.out.println("\n--- Transaction history: " + accountNumber.strip().toUpperCase() + " ---");
+        if (history.isEmpty()) {
+            System.out.println("No transactions found.");
+            return;
+        }
+
+        String format = "%-8s %-17s %-13s %-8s %12s %12s  %s%n";
+        System.out.printf(format, "ID", "DATE & TIME", "TYPE", "STATUS", "AMOUNT", "BALANCE", "DETAILS");
+        for (TransactionResponse t : history) {
+            System.out.printf(format, t.transactionId(), t.timestamp().format(DATE_TIME), t.type(),
+                    t.status(), signedAmount(t), t.balanceAfter(), details(t));
+        }
+        System.out.println("Total: " + history.size());
+    }
+
+    /**
+     * Shows money in with "+" and money out with "-". A FAILED transaction moved no money,
+     * so it gets no sign.
+     */
+    private String signedAmount(TransactionResponse t) {
+        if (t.status() == TransactionStatus.FAILED) {
+            return t.amount().toString();
+        }
+        return (t.type().isCredit() ? "+" : "-") + t.amount();
+    }
+
+    /**
+     * Builds the details column: who the transfer was with, and why a transaction failed.
+     */
+    private String details(TransactionResponse t) {
+        String details = "";
+        if (t.referenceId() != null) {
+            String direction = t.type() == TransactionType.TRANSFER_OUT ? "To " : "From ";
+            details = direction + t.counterpartyAccountNumber() + " (" + t.referenceId() + ")";
+        }
+        if (t.failureReason() != null) {
+            details = details.isEmpty() ? t.failureReason() : details + " - " + t.failureReason();
+        }
+        return details;
     }
 
     /**
