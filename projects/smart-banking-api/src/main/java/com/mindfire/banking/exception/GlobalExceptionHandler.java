@@ -1,0 +1,182 @@
+package com.mindfire.banking.exception;
+
+import com.mindfire.banking.dto.response.ApiFieldError;
+import com.mindfire.banking.dto.response.ApiResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import java.util.List;
+
+/**
+ * Turns every exception thrown by a controller into an {@link ApiResponse} with the right
+ * HTTP status.
+ *
+ * <p>
+ * Controllers and services only throw; they never build error responses themselves.
+ * Client mistakes (4xx) are logged as WARN without a stack trace. Server failures (5xx) are
+ * logged as ERROR with the full stack trace, and the client gets a generic message only.
+ */
+@Slf4j
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    /**
+     * Handles all of this application's own exceptions. The status comes from the error code.
+     *
+     * @param ex      the exception
+     * @param request the current request
+     * @return the failure response
+     */
+    @ExceptionHandler(BankingException.class)
+    public ResponseEntity<ApiResponse<Void>> handleBankingException(BankingException ex,
+                                                                    HttpServletRequest request) {
+        return clientError(ex.getErrorCode(), ex.getMessage(), request, null);
+    }
+
+    /**
+     * Handles {@code @Valid} failures on a request body and lists every bad field.
+     *
+     * @param ex      the exception
+     * @param request the current request
+     * @return a 400 response with the field errors
+     */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiResponse<Void>> handleValidation(MethodArgumentNotValidException ex,
+                                                              HttpServletRequest request) {
+        List<ApiFieldError> errors = ex.getBindingResult().getFieldErrors().stream()
+                .map(error -> new ApiFieldError(error.getField(), error.getDefaultMessage()))
+                .toList();
+        return clientError(ErrorCode.VALIDATION_FAILED, "Validation failed", request, errors);
+    }
+
+    /**
+     * Handles a missing body, broken JSON, or a value of the wrong type such as an unknown enum.
+     *
+     * @param ex      the exception
+     * @param request the current request
+     * @return a 400 response
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiResponse<Void>> handleUnreadableBody(HttpMessageNotReadableException ex,
+                                                                  HttpServletRequest request) {
+        return clientError(ErrorCode.MALFORMED_REQUEST,
+                "Request body is missing or is not valid JSON", request, null);
+    }
+
+    /**
+     * Handles a URL value of the wrong type, for example {@code /customers/abc} for a number id.
+     *
+     * @param ex      the exception
+     * @param request the current request
+     * @return a 400 response
+     */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiResponse<Void>> handleTypeMismatch(MethodArgumentTypeMismatchException ex,
+                                                                HttpServletRequest request) {
+        return clientError(ErrorCode.MALFORMED_REQUEST,
+                "Invalid value for parameter '%s'".formatted(ex.getName()), request, null);
+    }
+
+    /**
+     * Handles a request to a URL that has no endpoint.
+     *
+     * @param ex      the exception
+     * @param request the current request
+     * @return a 404 response
+     */
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiResponse<Void>> handleNoEndpoint(NoResourceFoundException ex,
+                                                              HttpServletRequest request) {
+        return clientError(ErrorCode.ENDPOINT_NOT_FOUND, "No endpoint at this URL", request, null);
+    }
+
+    /**
+     * Handles an HTTP method the endpoint does not support.
+     *
+     * @param ex      the exception
+     * @param request the current request
+     * @return a 405 response
+     */
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleMethodNotAllowed(HttpRequestMethodNotSupportedException ex,
+                                                                    HttpServletRequest request) {
+        return clientError(ErrorCode.METHOD_NOT_ALLOWED,
+                "Method %s is not allowed here".formatted(ex.getMethod()), request, null);
+    }
+
+    /**
+     * Handles a body sent with the wrong content type, for example plain text instead of JSON.
+     *
+     * @param ex      the exception
+     * @param request the current request
+     * @return a 415 response
+     */
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleMediaType(HttpMediaTypeNotSupportedException ex,
+                                                             HttpServletRequest request) {
+        return clientError(ErrorCode.UNSUPPORTED_MEDIA_TYPE,
+                "Content type must be application/json", request, null);
+    }
+
+    /**
+     * Handles a unique-key clash raised by the database itself.
+     *
+     * <p>
+     * Services check for duplicates first, but two requests at the same moment can both pass
+     * that check. The database unique key is the final guard. The SQL text is not sent back.
+     *
+     * @param ex      the exception
+     * @param request the current request
+     * @return a 409 response
+     */
+    @ExceptionHandler(DuplicateKeyException.class)
+    public ResponseEntity<ApiResponse<Void>> handleDuplicateKey(DuplicateKeyException ex,
+                                                                HttpServletRequest request) {
+        return clientError(ErrorCode.DUPLICATE_RESOURCE,
+                "A record with the same unique value already exists", request, null);
+    }
+
+    /**
+     * Last safety net for anything not handled above. Logs the full stack trace and hides
+     * the details from the client.
+     *
+     * @param ex      the exception
+     * @param request the current request
+     * @return a 500 response
+     */
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiResponse<Void>> handleUnexpected(Exception ex, HttpServletRequest request) {
+        log.error("Unexpected error on {} {}", request.getMethod(), request.getRequestURI(), ex);
+        ErrorCode code = ErrorCode.INTERNAL_ERROR;
+        return ResponseEntity.status(code.getStatus())
+                .body(ApiResponse.failure(code, "Something went wrong. Please try again later.",
+                        request.getRequestURI(), null));
+    }
+
+    /**
+     * Logs a client error as WARN and builds its response.
+     *
+     * @param code    the kind of error
+     * @param message the message for the client
+     * @param request the current request
+     * @param errors  the field errors, or {@code null}
+     * @return the response with the status of the error code
+     */
+    private ResponseEntity<ApiResponse<Void>> clientError(ErrorCode code, String message,
+                                                          HttpServletRequest request,
+                                                          List<ApiFieldError> errors) {
+        log.warn("{} on {} {}: {}", code, request.getMethod(), request.getRequestURI(), message);
+        return ResponseEntity.status(code.getStatus())
+                .body(ApiResponse.failure(code, message, request.getRequestURI(), errors));
+    }
+}
