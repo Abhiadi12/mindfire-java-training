@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CSRF Attack Demo (POST)</title>
+</head>
+<body>
+<h2>Click Below to Claim Your Reward! (POST version)</h2>
+
+<!-- Real attackers use a hidden form like this, often auto-submitted with JavaScript.
+     The browser still attaches the JSESSIONID cookie... but the attacker has no _csrf token.
+     Result: 403 Forbidden. This is the CSRF token doing its job. -->
+<form action="http://localhost:8080/transfer" method="post">
+    <input type="hidden" name="amount" value="1000">
+    <input type="hidden" name="to" value="attacker">
+    <button type="submit">Claim My Money</button>
+</form>
+</body>
+</html>

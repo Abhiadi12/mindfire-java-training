@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>XSS Demo (VULNERABLE)</title>
+</head>
+<body>
+<h2 style="color:#b00">Leave a Comment (VULNERABLE page)</h2>
+
+<!-- th:action adds the hidden _csrf field. A plain action="/comment" (as in the video) gets 403 with CSRF on. -->
+<form th:action="@{/comment}" method="post">
+    <input type="hidden" name="from" value="xss">
+    <input type="text" name="comment" size="70" required>
+    <button type="submit">Submit</button>
+</form>
+
+<h3>Comments:</h3>
+<ul>
+    <!-- th:utext = "unescaped text": the comment is inserted as raw HTML. <script> tags EXECUTE. -->
+    <li th:each="comment : ${comments}" th:utext="${comment}"></li>
+</ul>
+
+<p><a th:href="@{/xss-safe}">Compare with the safe page</a></p>
+</body>
+</html>

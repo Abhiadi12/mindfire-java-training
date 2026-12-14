@@ -2,6 +2,7 @@ package com.example.crudapp.services;
 
 import com.example.crudapp.exception.RoomNotFoundException;
 import com.example.crudapp.model.Room;
+import com.example.crudapp.repository.BookingRepository;
 import com.example.crudapp.repository.RoomRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,8 +12,10 @@ import java.util.List;
 @Service
 public class BookingService {
     private final RoomRepository roomRepo;
-    public BookingService(RoomRepository roomRepository) {
+    private final BookingRepository bookingRepo;
+    public BookingService(RoomRepository roomRepository, BookingRepository bookingRepository) {
         this.roomRepo = roomRepository;
+        this.bookingRepo = bookingRepository;
     }
 
     @Transactional(readOnly = true)
@@ -60,5 +63,13 @@ public class BookingService {
             throw new IllegalStateException("Room " + roomId + " is not available");
         }
         roomRepo.insertBooking(roomId, guest);                         // step 2
+    }
+
+    @Transactional
+    public void updateBooking(int id, String name) {
+        int updatedCount = bookingRepo.updateBooking(id, name);
+        if(updatedCount == 0){
+            throw new IllegalStateException("Booking Not Available");
+        }
     }
 }

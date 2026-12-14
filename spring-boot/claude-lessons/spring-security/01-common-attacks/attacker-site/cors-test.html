@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CORS Test</title>
+</head>
+<body>
+<h2>CORS test</h2>
+<p>This page's origin: <b id="origin"></b></p>
+<button onclick="callApi()">fetch http://localhost:8080/api/me</button>
+<pre id="out">(click the button)</pre>
+
+<script>
+    document.getElementById('origin').textContent = location.origin;
+
+    async function callApi() {
+        const out = document.getElementById('out');
+        try {
+            // credentials: 'include' -> send the JSESSIONID cookie cross-origin.
+            // Works only if the server answers with Access-Control-Allow-Origin: <this origin>
+            // AND Access-Control-Allow-Credentials: true.
+            const res = await fetch('http://localhost:8080/api/me', { credentials: 'include' });
+            out.textContent = 'ALLOWED by CORS. Response:\n' + await res.text();
+        } catch (e) {
+            out.textContent = 'BLOCKED by the browser (CORS). Open DevTools > Console to see why.\n' + e;
+        }
+    }
+</script>
+</body>
+</html>

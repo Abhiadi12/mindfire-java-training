@@ -13,7 +13,10 @@ mindfire-java-training/
 │       └── map/
 ├── projects/
 │   └── smart-banking/  # console banking app: ./build.sh run
-└── spring-boot/        # Spring Boot projects (added after Core Java)
+└── spring-boot/
+    ├── crudapp/                 # hotel room booking CRUD (JDBC + H2)
+    └── claude-lessons/          # one standalone app + NOTES.md per lesson
+        └── spring-security/     # CSRF, XSS, CORS, SQLi, auth... (see its README)
 ```
 
 ## Progress
@@ -23,6 +26,12 @@ mindfire-java-training/
 | 01 | [OOP: encapsulation, inheritance, polymorphism, abstraction](core-java/01-oops/) | 🟨 |
 | 02 | [Generics: type safety, generic classes & methods, wildcards](core-java/02-generics/) | 🟨 |
 | 04 | [Collections: HashMap, LinkedHashMap, TreeMap](core-java/04-collections/) | 🟨 |
+
+### Spring Security ([track](spring-boot/claude-lessons/spring-security/))
+
+| # | Topic | Status |
+|---|-------|--------|
+| 01 | [Common Attacks: CSRF, XSS, CORS, SQL Injection](spring-boot/claude-lessons/spring-security/01-common-attacks/NOTES.md) | 🟨 |
 
 ⬜ not started · 🟨 in progress · ✅ done
 

