@@ -1,0 +1,22 @@
+# Shared settings for every environment.
+# Profile files (application-dev.yml, application-prod.yml) add to or override these.
+
+spring:
+  application:
+    name: smart-banking-api
+
+  profiles:
+    default: dev
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      pool-name: BankingHikariPool
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+server:
+  port: 8080
