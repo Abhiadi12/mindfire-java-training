@@ -1,4 +1,4 @@
--- Smart Banking schema tables only: bank, customer, account.
+-- Smart Banking schema tables only: bank, customer, account, transaction_record.
 -- IF NOT EXISTS keeps existing data safe when the app restarts.
 
 -- The bank that owns every account. One row is seeded in data.sql.
@@ -44,4 +44,26 @@ CREATE TABLE IF NOT EXISTS account (
     CONSTRAINT chk_account_type    CHECK (account_type IN ('SAVINGS', 'CURRENT')),
     CONSTRAINT chk_account_status  CHECK (status IN ('ACTIVE', 'CLOSED')),
     CONSTRAINT chk_account_balance CHECK (balance >= 0)
+);
+
+-- One money movement on one account. A transfer creates two rows that share reference_id.
+-- FAILED rows record refused attempts; for them balance_after is the unchanged balance.
+CREATE TABLE IF NOT EXISTS transaction_record (
+    id                          BIGINT        NOT NULL AUTO_INCREMENT,
+    account_id                  BIGINT        NOT NULL,
+    type                        VARCHAR(20)   NOT NULL,
+    status                      VARCHAR(20)   NOT NULL,
+    amount                      DECIMAL(15,2) NOT NULL,
+    balance_after               DECIMAL(15,2) NOT NULL,
+    reference_id                CHAR(36)      NOT NULL,
+    counterparty_account_number VARCHAR(20)   NULL,
+    failure_reason              VARCHAR(255)  NULL,
+    created_at                  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    INDEX idx_txn_account_created (account_id, created_at),
+    INDEX idx_txn_reference (reference_id),
+    CONSTRAINT fk_txn_account FOREIGN KEY (account_id) REFERENCES account (id),
+    CONSTRAINT chk_txn_type   CHECK (type IN ('DEPOSIT', 'WITHDRAWAL', 'TRANSFER_IN', 'TRANSFER_OUT')),
+    CONSTRAINT chk_txn_status CHECK (status IN ('SUCCESS', 'FAILED')),
+    CONSTRAINT chk_txn_amount CHECK (amount > 0)
 );
