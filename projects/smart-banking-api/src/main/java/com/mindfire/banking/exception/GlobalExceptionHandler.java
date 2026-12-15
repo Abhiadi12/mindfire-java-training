@@ -12,6 +12,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -55,6 +56,24 @@ public class GlobalExceptionHandler {
                                                               HttpServletRequest request) {
         List<ApiFieldError> errors = ex.getBindingResult().getFieldErrors().stream()
                 .map(error -> new ApiFieldError(error.getField(), error.getDefaultMessage()))
+                .toList();
+        return clientError(ErrorCode.VALIDATION_FAILED, "Validation failed", request, errors);
+    }
+
+    /**
+     * Handles validation failures on URL values, for example {@code @Positive} on an id.
+     *
+     * @param ex      the exception
+     * @param request the current request
+     * @return a 400 response with the parameter errors
+     */
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ResponseEntity<ApiResponse<Void>> handleParameterValidation(HandlerMethodValidationException ex,
+                                                                       HttpServletRequest request) {
+        List<ApiFieldError> errors = ex.getParameterValidationResults().stream()
+                .flatMap(result -> result.getResolvableErrors().stream()
+                        .map(error -> new ApiFieldError(result.getMethodParameter().getParameterName(),
+                                error.getDefaultMessage())))
                 .toList();
         return clientError(ErrorCode.VALIDATION_FAILED, "Validation failed", request, errors);
     }

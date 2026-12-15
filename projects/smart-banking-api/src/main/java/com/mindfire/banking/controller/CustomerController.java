@@ -1,0 +1,75 @@
+package com.mindfire.banking.controller;
+
+import com.mindfire.banking.dto.request.CreateCustomerRequest;
+import com.mindfire.banking.dto.response.ApiResponse;
+import com.mindfire.banking.dto.response.CustomerResponse;
+import com.mindfire.banking.service.CustomerService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import java.net.URI;
+import java.util.List;
+
+/**
+ * REST endpoints for customers under {@code /api/v1/customers}.
+ *
+ * <p>
+ * The controller only handles HTTP: it validates input, calls the service, and wraps the
+ * result in an {@link ApiResponse}. Errors are thrown and handled by the global handler.
+ */
+@RestController
+@RequestMapping("/api/v1/customers")
+@RequiredArgsConstructor
+public class CustomerController {
+
+    private final CustomerService customerService;
+
+    /**
+     * Creates a customer.
+     *
+     * @param request the customer details
+     * @return 201 Created, with a {@code Location} header pointing to the new customer
+     */
+    @PostMapping
+    public ResponseEntity<ApiResponse<CustomerResponse>> createCustomer(
+            @Valid @RequestBody CreateCustomerRequest request) {
+        CustomerResponse customer = customerService.createCustomer(request);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(customer.id())
+                .toUri();
+        return ResponseEntity.created(location).body(ApiResponse.success("Customer created", customer));
+    }
+
+    /**
+     * Returns one customer.
+     *
+     * @param id the customer id, must be positive
+     * @return 200 OK with the customer
+     */
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<CustomerResponse>> getCustomer(
+            @PathVariable @Positive(message = "Id must be a positive number") Long id) {
+        return ResponseEntity.ok(ApiResponse.success("Customer found", customerService.getCustomer(id)));
+    }
+
+    /**
+     * Returns all customers, newest first.
+     *
+     * @return 200 OK with the list, which may be empty
+     */
+    @GetMapping
+    public ResponseEntity<ApiResponse<List<CustomerResponse>>> getAllCustomers() {
+        List<CustomerResponse> customers = customerService.getAllCustomers();
+        return ResponseEntity.ok(ApiResponse.success("%d customer(s) found".formatted(customers.size()), customers));
+    }
+}
