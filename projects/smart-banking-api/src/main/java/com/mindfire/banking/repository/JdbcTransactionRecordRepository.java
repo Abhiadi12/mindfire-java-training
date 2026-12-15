@@ -12,6 +12,7 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.PreparedStatement;
 import java.sql.Statement;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -28,12 +29,21 @@ public class JdbcTransactionRecordRepository implements TransactionRecordReposit
                  counterparty_account_number, failure_reason)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """;
-    private static final String SELECT_BY_ID = """
-            SELECT id, account_id, type, status, amount, balance_after, reference_id,
-                   counterparty_account_number, failure_reason, created_at
-            FROM transaction_record
-            WHERE id = ?
+    private static final String COLUMNS = """
+            id, account_id, type, status, amount, balance_after, reference_id,
+            counterparty_account_number, failure_reason, created_at
             """;
+    private static final String SELECT_BY_ID =
+            "SELECT " + COLUMNS + " FROM transaction_record WHERE id = ?";
+    private static final String SELECT_PAGE_BY_ACCOUNT_ID =
+            "SELECT " + COLUMNS + """
+             FROM transaction_record
+            WHERE account_id = ?
+            ORDER BY created_at DESC, id DESC
+            LIMIT ? OFFSET ?
+            """;
+    private static final String COUNT_BY_ACCOUNT_ID =
+            "SELECT COUNT(*) FROM transaction_record WHERE account_id = ?";
 
     private static final RowMapper<TransactionRecord> ROW_MAPPER = (rs, rowNum) -> TransactionRecord.builder()
             .id(rs.getLong("id"))
@@ -83,5 +93,32 @@ public class JdbcTransactionRecordRepository implements TransactionRecordReposit
     @Override
     public Optional<TransactionRecord> findById(Long id) {
         return jdbcTemplate.query(SELECT_BY_ID, ROW_MAPPER, id).stream().findFirst();
+    }
+
+    /**
+     * Returns one page of an account's records, newest first. Records created in the same
+     * second are ordered by id, so the order is always the same. The sort matches the
+     * {@code (account_id, created_at)} index, so MySQL reads rows in order instead of sorting.
+     *
+     * @param accountId the account id
+     * @param limit     the maximum number of records to return
+     * @param offset    how many of the newest records to skip
+     * @return the records, or an empty list
+     */
+    @Override
+    public List<TransactionRecord> findByAccountId(Long accountId, int limit, long offset) {
+        return jdbcTemplate.query(SELECT_PAGE_BY_ACCOUNT_ID, ROW_MAPPER, accountId, limit, offset);
+    }
+
+    /**
+     * Counts all records of an account.
+     *
+     * @param accountId the account id
+     * @return the number of records
+     */
+    @Override
+    public long countByAccountId(Long accountId) {
+        Long count = jdbcTemplate.queryForObject(COUNT_BY_ACCOUNT_ID, Long.class, accountId);
+        return count == null ? 0 : count;
     }
 }

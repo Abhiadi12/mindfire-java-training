@@ -1,13 +1,14 @@
 package com.mindfire.banking.service;
 
 import com.mindfire.banking.dto.request.TransferRequest;
+import com.mindfire.banking.dto.response.PageResponse;
 import com.mindfire.banking.dto.response.TransactionResponse;
 import com.mindfire.banking.dto.response.TransferResponse;
 
 import java.math.BigDecimal;
 
 /**
- * Money movement use cases: deposit, withdraw and transfer.
+ * Money movement use cases (deposit, withdraw, transfer) and transaction history.
  */
 public interface TransactionService {
 
@@ -45,4 +46,16 @@ public interface TransactionService {
      *                                                                  sender's balance would drop below the minimum
      */
     TransferResponse transfer(TransferRequest request);
+
+    /**
+     * Returns one page of an account's transaction history, newest first. FAILED attempts
+     * are included.
+     *
+     * @param accountNumber the account number
+     * @param page          the page number, starting at 0
+     * @param size          the number of transactions per page
+     * @return the page
+     * @throws com.mindfire.banking.exception.ResourceNotFoundException if the account does not exist
+     */
+    PageResponse<TransactionResponse> getHistory(String accountNumber, int page, int size);
 }
