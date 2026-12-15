@@ -24,6 +24,12 @@ server:
 banking:
   bank-code: MFB
 
+springdoc:
+  default-produces-media-type: application/json
+  swagger-ui:
+    operations-sorter: method
+    tags-sorter: alpha
+
 logging:
   file:
     name: ${LOG_DIR:logs}/smart-banking-api.log
