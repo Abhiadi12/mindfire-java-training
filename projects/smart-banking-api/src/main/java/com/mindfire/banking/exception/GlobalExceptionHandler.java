@@ -7,6 +7,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.method.ParameterErrors;
+import org.springframework.validation.method.ParameterValidationResult;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -17,6 +19,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * Turns every exception thrown by a controller into an {@link ApiResponse} with the right
@@ -71,11 +74,27 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleParameterValidation(HandlerMethodValidationException ex,
                                                                        HttpServletRequest request) {
         List<ApiFieldError> errors = ex.getParameterValidationResults().stream()
-                .flatMap(result -> result.getResolvableErrors().stream()
-                        .map(error -> new ApiFieldError(result.getMethodParameter().getParameterName(),
-                                error.getDefaultMessage())))
+                .flatMap(GlobalExceptionHandler::toFieldErrors)
                 .toList();
         return clientError(ErrorCode.VALIDATION_FAILED, "Validation failed", request, errors);
+    }
+
+    /**
+     * Turns one failed parameter into field errors. A request body ({@link ParameterErrors})
+     * reports each bad field by its own name, for example {@code amount}. A simple value such
+     * as a path variable reports the parameter name, for example {@code accountNumber}.
+     *
+     * @param result the validation result of one parameter
+     * @return the field errors
+     */
+    private static Stream<ApiFieldError> toFieldErrors(ParameterValidationResult result) {
+        if (result instanceof ParameterErrors parameterErrors) {
+            return parameterErrors.getFieldErrors().stream()
+                    .map(error -> new ApiFieldError(error.getField(), error.getDefaultMessage()));
+        }
+        String name = result.getMethodParameter().getParameterName();
+        return result.getResolvableErrors().stream()
+                .map(error -> new ApiFieldError(name, error.getDefaultMessage()));
     }
 
     /**

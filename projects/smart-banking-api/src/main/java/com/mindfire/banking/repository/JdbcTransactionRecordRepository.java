@@ -1,8 +1,11 @@
 package com.mindfire.banking.repository;
 
 import com.mindfire.banking.entity.TransactionRecord;
+import com.mindfire.banking.enums.TransactionStatus;
+import com.mindfire.banking.enums.TransactionType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
@@ -10,6 +13,7 @@ import org.springframework.stereotype.Repository;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * {@link TransactionRecordRepository} built on {@link JdbcTemplate}.
@@ -24,6 +28,25 @@ public class JdbcTransactionRecordRepository implements TransactionRecordReposit
                  counterparty_account_number, failure_reason)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """;
+    private static final String SELECT_BY_ID = """
+            SELECT id, account_id, type, status, amount, balance_after, reference_id,
+                   counterparty_account_number, failure_reason, created_at
+            FROM transaction_record
+            WHERE id = ?
+            """;
+
+    private static final RowMapper<TransactionRecord> ROW_MAPPER = (rs, rowNum) -> TransactionRecord.builder()
+            .id(rs.getLong("id"))
+            .accountId(rs.getLong("account_id"))
+            .type(TransactionType.valueOf(rs.getString("type")))
+            .status(TransactionStatus.valueOf(rs.getString("status")))
+            .amount(rs.getBigDecimal("amount"))
+            .balanceAfter(rs.getBigDecimal("balance_after"))
+            .referenceId(rs.getString("reference_id"))
+            .counterpartyAccountNumber(rs.getString("counterparty_account_number"))
+            .failureReason(rs.getString("failure_reason"))
+            .createdAt(rs.getTimestamp("created_at").toLocalDateTime())
+            .build();
 
     private final JdbcTemplate jdbcTemplate;
 
@@ -49,5 +72,16 @@ public class JdbcTransactionRecordRepository implements TransactionRecordReposit
             return statement;
         }, keyHolder);
         return Objects.requireNonNull(keyHolder.getKey()).longValue();
+    }
+
+    /**
+     * Finds a transaction record by id.
+     *
+     * @param id the record id
+     * @return the record, or empty if none has this id
+     */
+    @Override
+    public Optional<TransactionRecord> findById(Long id) {
+        return jdbcTemplate.query(SELECT_BY_ID, ROW_MAPPER, id).stream().findFirst();
     }
 }

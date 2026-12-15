@@ -21,6 +21,9 @@ public final class ValidationPatterns {
     /** A 3-letter bank code followed by 10 digits, for example {@code MFB0000000001}. */
     public static final String ACCOUNT_NUMBER_REGEX = "^[A-Z]{3}\\d{10}$";
 
+    /** The error message for {@link #ACCOUNT_NUMBER_REGEX}, shared by every place that uses it. */
+    public static final String ACCOUNT_NUMBER_MESSAGE = "Account number must be 3 capital letters followed by 10 digits";
+
     private ValidationPatterns() {
     }
 }

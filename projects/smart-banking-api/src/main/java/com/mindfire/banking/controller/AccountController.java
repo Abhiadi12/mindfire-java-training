@@ -18,6 +18,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 
+import static com.mindfire.banking.util.ValidationPatterns.ACCOUNT_NUMBER_MESSAGE;
 import static com.mindfire.banking.util.ValidationPatterns.ACCOUNT_NUMBER_REGEX;
 
 /**
@@ -58,7 +59,7 @@ public class AccountController {
     @GetMapping("/{accountNumber}")
     public ResponseEntity<ApiResponse<AccountResponse>> getAccount(
             @PathVariable @Pattern(regexp = ACCOUNT_NUMBER_REGEX,
-                    message = "Account number must be 3 capital letters followed by 10 digits")
+                    message = ACCOUNT_NUMBER_MESSAGE)
             String accountNumber) {
         return ResponseEntity.ok(ApiResponse.success("Account found", accountService.getAccount(accountNumber)));
     }

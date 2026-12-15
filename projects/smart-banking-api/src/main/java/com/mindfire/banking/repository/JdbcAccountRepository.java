@@ -10,6 +10,7 @@ import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.util.Objects;
@@ -37,6 +38,10 @@ public class JdbcAccountRepository implements AccountRepository {
             "SELECT " + COLUMNS + " FROM account WHERE account_number = ?";
     private static final String EXISTS_BY_CUSTOMER_ID =
             "SELECT EXISTS (SELECT 1 FROM account WHERE customer_id = ?)";
+    private static final String SELECT_BY_ACCOUNT_NUMBER_FOR_UPDATE =
+            SELECT_BY_ACCOUNT_NUMBER + " FOR UPDATE";
+    private static final String UPDATE_BALANCE =
+            "UPDATE account SET balance = ? WHERE id = ?";
 
     private static final RowMapper<Account> ROW_MAPPER = (rs, rowNum) -> Account.builder()
             .id(rs.getLong("id"))
@@ -115,5 +120,27 @@ public class JdbcAccountRepository implements AccountRepository {
     @Override
     public boolean existsByCustomerId(Long customerId) {
         return Boolean.TRUE.equals(jdbcTemplate.queryForObject(EXISTS_BY_CUSTOMER_ID, Boolean.class, customerId));
+    }
+
+    /**
+     * Finds an account by number and locks its row with {@code FOR UPDATE}.
+     *
+     * @param accountNumber the account number
+     * @return the locked account, or empty if none has this number
+     */
+    @Override
+    public Optional<Account> findByAccountNumberForUpdate(String accountNumber) {
+        return jdbcTemplate.query(SELECT_BY_ACCOUNT_NUMBER_FOR_UPDATE, ROW_MAPPER, accountNumber).stream().findFirst();
+    }
+
+    /**
+     * Sets a new balance.
+     *
+     * @param id      the account id
+     * @param balance the new balance
+     */
+    @Override
+    public void updateBalance(Long id, BigDecimal balance) {
+        jdbcTemplate.update(UPDATE_BALANCE, balance, id);
     }
 }

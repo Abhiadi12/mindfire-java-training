@@ -2,6 +2,7 @@ package com.mindfire.banking.repository;
 
 import com.mindfire.banking.entity.Account;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 
 /**
@@ -48,4 +49,21 @@ public interface AccountRepository {
      * @return {@code true} if the customer has an account
      */
     boolean existsByCustomerId(Long customerId);
+
+    /**
+     * Finds an account by number and locks its row until the current transaction ends.
+     * Other transactions that want the same row wait. Must be called inside a transaction.
+     *
+     * @param accountNumber the account number
+     * @return the locked account, or empty if none has this number
+     */
+    Optional<Account> findByAccountNumberForUpdate(String accountNumber);
+
+    /**
+     * Sets a new balance.
+     *
+     * @param id      the account id
+     * @param balance the new balance
+     */
+    void updateBalance(Long id, BigDecimal balance);
 }
