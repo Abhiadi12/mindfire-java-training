@@ -18,6 +18,9 @@ public final class ValidationPatterns {
     /** An Indian mobile number: 10 digits, starting with 6, 7, 8 or 9. */
     public static final String PHONE_REGEX = "^[6-9]\\d{9}$";
 
+    /** A 3-letter bank code followed by 10 digits, for example {@code MFB0000000001}. */
+    public static final String ACCOUNT_NUMBER_REGEX = "^[A-Z]{3}\\d{10}$";
+
     private ValidationPatterns() {
     }
 }

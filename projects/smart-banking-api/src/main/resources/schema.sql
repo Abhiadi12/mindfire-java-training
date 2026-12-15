@@ -25,9 +25,10 @@ CREATE TABLE IF NOT EXISTS customer (
 
 -- A customer's account. One account per customer, enforced by uk_account_customer.
 -- account_type and status hold Java enum names.
+-- account_number is built from the id, so it is set right after the insert, in the same transaction.
 CREATE TABLE IF NOT EXISTS account (
     id             BIGINT        NOT NULL AUTO_INCREMENT,
-    account_number VARCHAR(20)   NOT NULL,
+    account_number VARCHAR(20)   NULL,
     customer_id    BIGINT        NOT NULL,
     bank_id        BIGINT        NOT NULL,
     account_type   VARCHAR(20)   NOT NULL,

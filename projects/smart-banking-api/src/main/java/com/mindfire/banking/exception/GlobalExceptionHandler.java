@@ -89,7 +89,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleUnreadableBody(HttpMessageNotReadableException ex,
                                                                   HttpServletRequest request) {
         return clientError(ErrorCode.MALFORMED_REQUEST,
-                "Request body is missing or is not valid JSON", request, null);
+                "Request body is missing, is not valid JSON, or has a value of the wrong type", request, null);
     }
 
     /**
