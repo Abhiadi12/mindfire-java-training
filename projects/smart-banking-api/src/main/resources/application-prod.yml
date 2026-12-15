@@ -14,3 +14,10 @@ logging:
   level:
     root: INFO
     com.mindfire.banking: INFO
+  structured:
+    format:
+      file: ecs
+  logback:
+    rollingpolicy:
+      max-history: 30
+      total-size-cap: 2GB
