@@ -1,9 +1,12 @@
 package com.mindfire.banking.config;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
@@ -19,6 +22,7 @@ import static com.mindfire.banking.util.ValidationPatterns.PASSWORD_REGEX;
  *
  * @param bankCode the code of the bank that owns new accounts, for example {@code MFB}
  * @param admin    the first admin login, created at startup if it does not exist
+ * @param token    how login tokens are signed and how long they last
  */
 @Validated
 @ConfigurationProperties(prefix = "banking")
@@ -29,7 +33,11 @@ public record BankingProperties(
 
         @Valid
         @NotNull(message = "banking.admin is required")
-        Admin admin) {
+        Admin admin,
+
+        @Valid
+        @NotNull(message = "banking.token is required")
+        Token token) {
 
     /**
      * The first admin login. In prod both values come from environment variables.
@@ -45,5 +53,21 @@ public record BankingProperties(
             @NotBlank(message = "banking.admin.password is required")
             @Pattern(regexp = PASSWORD_REGEX, message = "banking.admin.password: " + PASSWORD_MESSAGE)
             String password) {
+    }
+
+    /**
+     * Login token settings. In prod the secret comes from the {@code JWT_SECRET} environment variable.
+     *
+     * @param secret        the HS256 signing key; at least 32 characters, because HS256 needs 256 bits
+     * @param expiryMinutes how long a token stays valid after login
+     */
+    public record Token(
+            @NotBlank(message = "banking.token.secret is required")
+            @Size(min = 32, message = "banking.token.secret must be at least 32 characters")
+            String secret,
+
+            @Min(value = 1, message = "banking.token.expiry-minutes must be at least 1")
+            @Max(value = 1440, message = "banking.token.expiry-minutes must be at most 1440")
+            int expiryMinutes) {
     }
 }

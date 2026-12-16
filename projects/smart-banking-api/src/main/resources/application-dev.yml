@@ -12,6 +12,8 @@ banking:
   admin:
     username: admin@mindfire.bank
     password: Admin@12345
+  token:
+    secret: dev-only-secret-change-me-0123456789abcdef
 
 springdoc:
   api-docs:

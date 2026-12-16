@@ -3,6 +3,7 @@ package com.mindfire.banking.controller;
 import com.mindfire.banking.dto.request.CreateCustomerRequest;
 import com.mindfire.banking.dto.response.ApiResponse;
 import com.mindfire.banking.dto.response.CustomerResponse;
+import com.mindfire.banking.security.AccessChecker;
 import com.mindfire.banking.service.CustomerService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -14,6 +15,8 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -43,6 +46,7 @@ import java.util.List;
 public class CustomerController {
 
     private final CustomerService customerService;
+    private final AccessChecker accessChecker;
 
     /**
      * Creates a customer.
@@ -79,6 +83,7 @@ public class CustomerController {
      * Returns one customer.
      *
      * @param id the customer id, must be positive
+     * @param jwt the caller's token, filled in by Spring Security
      * @return 200 OK with the customer
      */
     @Operation(summary = "Get a customer by id")
@@ -95,7 +100,9 @@ public class CustomerController {
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<CustomerResponse>> getCustomer(
             @Parameter(description = "Customer id", example = "1")
-            @PathVariable @Positive(message = "Id must be a positive number") Long id) {
+            @PathVariable @Positive(message = "Id must be a positive number") Long id,
+            @AuthenticationPrincipal Jwt jwt) {
+        accessChecker.checkCustomer(id, jwt);
         return ResponseEntity.ok(ApiResponse.success("Customer found", customerService.getCustomer(id)));
     }
 

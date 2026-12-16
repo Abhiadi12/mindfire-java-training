@@ -4,6 +4,7 @@ import com.mindfire.banking.dto.request.AmountRequest;
 import com.mindfire.banking.dto.response.ApiResponse;
 import com.mindfire.banking.dto.response.PageResponse;
 import com.mindfire.banking.dto.response.TransactionResponse;
+import com.mindfire.banking.security.AccessChecker;
 import com.mindfire.banking.service.TransactionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -17,6 +18,8 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -41,12 +44,14 @@ public class TransactionController {
     private static final int MAX_PAGE_SIZE = 100;
 
     private final TransactionService transactionService;
+    private final AccessChecker accessChecker;
 
     /**
      * Deposits money into an account.
      *
      * @param accountNumber the account number
      * @param request       the amount
+     * @param jwt           the caller's token, filled in by Spring Security
      * @return 200 OK with the transaction
      */
     @Operation(summary = "Deposit money")
@@ -68,7 +73,9 @@ public class TransactionController {
             @Parameter(description = "Bank code and 10 digits", example = "MFB0000000001")
             @PathVariable @Pattern(regexp = ACCOUNT_NUMBER_REGEX, message = ACCOUNT_NUMBER_MESSAGE)
             String accountNumber,
-            @Valid @RequestBody AmountRequest request) {
+            @Valid @RequestBody AmountRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+        accessChecker.checkAccount(accountNumber, jwt);
         TransactionResponse transaction = transactionService.deposit(accountNumber, request.amount());
         return ResponseEntity.ok(ApiResponse.success("Deposit successful", transaction));
     }
@@ -78,6 +85,7 @@ public class TransactionController {
      *
      * @param accountNumber the account number
      * @param request       the amount
+     * @param jwt           the caller's token, filled in by Spring Security
      * @return 200 OK with the transaction
      */
     @Operation(summary = "Withdraw money",
@@ -100,7 +108,9 @@ public class TransactionController {
             @Parameter(description = "Bank code and 10 digits", example = "MFB0000000001")
             @PathVariable @Pattern(regexp = ACCOUNT_NUMBER_REGEX, message = ACCOUNT_NUMBER_MESSAGE)
             String accountNumber,
-            @Valid @RequestBody AmountRequest request) {
+            @Valid @RequestBody AmountRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+        accessChecker.checkAccount(accountNumber, jwt);
         TransactionResponse transaction = transactionService.withdraw(accountNumber, request.amount());
         return ResponseEntity.ok(ApiResponse.success("Withdrawal successful", transaction));
     }
@@ -111,6 +121,7 @@ public class TransactionController {
      * @param accountNumber the account number
      * @param page          the page number, starting at 0
      * @param size          the number of transactions per page, 1 to 100
+     * @param jwt           the caller's token, filled in by Spring Security
      * @return 200 OK with the page
      */
     @Operation(summary = "Get transaction history",
@@ -137,7 +148,9 @@ public class TransactionController {
             @RequestParam(defaultValue = "20")
             @Min(value = 1, message = "Size must be at least 1")
             @Max(value = MAX_PAGE_SIZE, message = "Size must be at most " + MAX_PAGE_SIZE)
-            int size) {
+            int size,
+            @AuthenticationPrincipal Jwt jwt) {
+        accessChecker.checkAccount(accountNumber, jwt);
         PageResponse<TransactionResponse> history = transactionService.getHistory(accountNumber, page, size);
         return ResponseEntity.ok(ApiResponse.success(
                 "%d transaction(s) found".formatted(history.totalElements()), history));

@@ -3,6 +3,7 @@ package com.mindfire.banking.controller;
 import com.mindfire.banking.dto.request.OpenAccountRequest;
 import com.mindfire.banking.dto.response.AccountResponse;
 import com.mindfire.banking.dto.response.ApiResponse;
+import com.mindfire.banking.security.AccessChecker;
 import com.mindfire.banking.service.AccountService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -14,6 +15,8 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -40,6 +43,7 @@ import static com.mindfire.banking.util.ValidationPatterns.ACCOUNT_NUMBER_REGEX;
 public class AccountController {
 
     private final AccountService accountService;
+    private final AccessChecker accessChecker;
 
     /**
      * Opens an account for a customer.
@@ -80,6 +84,7 @@ public class AccountController {
      * Returns one account.
      *
      * @param accountNumber the account number, for example {@code MFB0000000001}
+     * @param jwt           the caller's token, filled in by Spring Security
      * @return 200 OK with the account
      */
     @Operation(summary = "Get an account by account number")
@@ -98,7 +103,9 @@ public class AccountController {
             @Parameter(description = "Bank code and 10 digits", example = "MFB0000000001")
             @PathVariable @Pattern(regexp = ACCOUNT_NUMBER_REGEX,
                     message = ACCOUNT_NUMBER_MESSAGE)
-            String accountNumber) {
+            String accountNumber,
+            @AuthenticationPrincipal Jwt jwt) {
+        accessChecker.checkAccount(accountNumber, jwt);
         return ResponseEntity.ok(ApiResponse.success("Account found", accountService.getAccount(accountNumber)));
     }
 }

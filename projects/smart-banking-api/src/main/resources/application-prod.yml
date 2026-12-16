@@ -14,6 +14,8 @@ banking:
   admin:
     username: ${ADMIN_USERNAME}
     password: ${ADMIN_PASSWORD}
+  token:
+    secret: ${JWT_SECRET}
 
 springdoc:
   api-docs:

@@ -1,4 +1,4 @@
--- Smart Banking schema: bank, customer, account, transaction_record, app_user.
+-- Smart Banking schema: bank, customer, account, transaction_record, app_user, revoked_token.
 -- IF NOT EXISTS keeps existing data safe when the app restarts.
 
 -- The bank that owns every account. One row is seeded in data.sql.
@@ -84,4 +84,13 @@ CREATE TABLE IF NOT EXISTS app_user (
     CONSTRAINT chk_app_user_role    CHECK (role IN ('ADMIN', 'CUSTOMER')),
     CONSTRAINT chk_app_user_link    CHECK ((role = 'ADMIN' AND customer_id IS NULL)
                                         OR (role = 'CUSTOMER' AND customer_id IS NOT NULL))
+);
+
+-- Logged-out tokens. Only the token id (jti) is kept, never the token itself.
+-- Rows are deleted once expires_at has passed, because the token is dead by then anyway.
+CREATE TABLE IF NOT EXISTS revoked_token (
+    jti        CHAR(36) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    PRIMARY KEY (jti),
+    INDEX idx_revoked_token_expires (expires_at)
 );

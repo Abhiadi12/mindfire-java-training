@@ -23,6 +23,8 @@ server:
 
 banking:
   bank-code: MFB
+  token:
+    expiry-minutes: 30
 
 springdoc:
   default-produces-media-type: application/json

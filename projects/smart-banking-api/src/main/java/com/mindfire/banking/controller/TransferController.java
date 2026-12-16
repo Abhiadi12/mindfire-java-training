@@ -3,6 +3,7 @@ package com.mindfire.banking.controller;
 import com.mindfire.banking.dto.request.TransferRequest;
 import com.mindfire.banking.dto.response.ApiResponse;
 import com.mindfire.banking.dto.response.TransferResponse;
+import com.mindfire.banking.security.AccessChecker;
 import com.mindfire.banking.service.TransactionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -12,6 +13,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -30,11 +33,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class TransferController {
 
     private final TransactionService transactionService;
+    private final AccessChecker accessChecker;
 
     /**
      * Transfers money between two accounts.
      *
      * @param request the sender, receiver and amount
+     * @param jwt     the caller's token, filled in by Spring Security
      * @return 200 OK with the transfer
      */
     @Operation(summary = "Transfer money",
@@ -55,7 +60,9 @@ public class TransferController {
                     content = @Content(schema = @Schema(implementation = ApiResponse.class)))
     })
     @PostMapping
-    public ResponseEntity<ApiResponse<TransferResponse>> transfer(@Valid @RequestBody TransferRequest request) {
+    public ResponseEntity<ApiResponse<TransferResponse>> transfer(@Valid @RequestBody TransferRequest request,
+                                                                 @AuthenticationPrincipal Jwt jwt) {
+        accessChecker.checkAccount(request.fromAccountNumber(), jwt);
         return ResponseEntity.ok(ApiResponse.success("Transfer successful", transactionService.transfer(request)));
     }
 }
