@@ -2,12 +2,16 @@ package com.mindfire.banking.service;
 
 import com.mindfire.banking.dto.request.CreateCustomerRequest;
 import com.mindfire.banking.dto.response.CustomerResponse;
+import com.mindfire.banking.entity.AppUser;
 import com.mindfire.banking.entity.Customer;
+import com.mindfire.banking.enums.Role;
 import com.mindfire.banking.exception.DuplicateResourceException;
 import com.mindfire.banking.exception.ResourceNotFoundException;
+import com.mindfire.banking.repository.AppUserRepository;
 import com.mindfire.banking.repository.CustomerRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,7 +22,7 @@ import java.util.Locale;
  * Default {@link CustomerService}.
  *
  * <p>
- * Logs only customer ids, never emails or phone numbers.
+ * Logs only customer ids, never emails, phone numbers or passwords.
  */
 @Slf4j
 @Service
@@ -28,10 +32,16 @@ public class CustomerServiceImpl implements CustomerService {
     private static final String CUSTOMER = "Customer";
 
     private final CustomerRepository customerRepository;
+    private final AppUserRepository appUserRepository;
+    private final PasswordEncoder passwordEncoder;
 
     /**
      * Lowercases the email so {@code A@B.com} and {@code a@b.com} count as the same,
-     * checks for duplicates, then saves the customer.
+     * checks for duplicates, then saves the customer and their login.
+     *
+     * <p>
+     * The login uses the email as username and stores only the BCrypt hash of the password.
+     * Both rows are written in one transaction: if the login fails, the customer is not saved either.
      *
      * @param request the validated request
      * @return the created customer
@@ -42,7 +52,7 @@ public class CustomerServiceImpl implements CustomerService {
         String email = request.email().toLowerCase(Locale.ROOT);
         String phone = request.phone();
 
-        if (customerRepository.existsByEmail(email)) {
+        if (customerRepository.existsByEmail(email) || appUserRepository.existsByUsername(email)) {
             throw new DuplicateResourceException(CUSTOMER, "email");
         }
         if (customerRepository.existsByPhone(phone)) {
@@ -54,7 +64,14 @@ public class CustomerServiceImpl implements CustomerService {
                 .email(email)
                 .phone(phone)
                 .build());
-        log.info("Customer created with id {}", saved.getId());
+
+        appUserRepository.save(AppUser.builder()
+                .username(email)
+                .passwordHash(passwordEncoder.encode(request.password()))
+                .role(Role.CUSTOMER)
+                .customerId(saved.getId())
+                .build());
+        log.info("Customer created with id {} and a login", saved.getId());
         return CustomerResponse.from(saved);
     }
 

@@ -3,6 +3,8 @@ package com.mindfire.banking.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
@@ -30,5 +32,19 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
                 .build();
+    }
+
+    /**
+     * Hashes and checks passwords with BCrypt.
+     *
+     * <p>
+     * BCrypt adds a random salt to every hash and is slow on purpose, so stolen hashes are
+     * very hard to crack. The default cost of 10 means 2^10 rounds.
+     *
+     * @return the password encoder used for every login
+     */
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
 }

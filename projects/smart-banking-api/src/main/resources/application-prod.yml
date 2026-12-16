@@ -10,6 +10,11 @@ spring:
     init:
       mode: never
 
+banking:
+  admin:
+    username: ${ADMIN_USERNAME}
+    password: ${ADMIN_PASSWORD}
+
 springdoc:
   api-docs:
     enabled: false

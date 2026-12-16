@@ -51,7 +51,9 @@ public class CustomerController {
      * @return 201 Created, with a {@code Location} header pointing to the new customer
      */
     @Operation(summary = "Create a customer",
-            description = "Email and phone must be unique. The email is stored in lowercase.")
+            description = "Email and phone must be unique. The email is stored in lowercase. "
+                    + "Also creates the customer's login: the email is the username, "
+                    + "and the password is stored only as a BCrypt hash.")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201",
                     description = "Customer created"),

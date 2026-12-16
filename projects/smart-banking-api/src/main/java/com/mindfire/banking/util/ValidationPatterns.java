@@ -24,6 +24,16 @@ public final class ValidationPatterns {
     /** The error message for {@link #ACCOUNT_NUMBER_REGEX}, shared by every place that uses it. */
     public static final String ACCOUNT_NUMBER_MESSAGE = "Account number must be 3 capital letters followed by 10 digits";
 
+    /**
+     * 8 to 64 visible ASCII characters with at least one letter and one digit, no spaces.
+     * ASCII keeps every password under BCrypt's 72-byte limit.
+     */
+    public static final String PASSWORD_REGEX = "^(?=.*[A-Za-z])(?=.*\\d)[\\x21-\\x7E]{8,64}$";
+
+    /** The error message for {@link #PASSWORD_REGEX}, shared by every place that uses it. */
+    public static final String PASSWORD_MESSAGE =
+            "Password must be 8-64 characters with at least one letter and one digit, and no spaces";
+
     private ValidationPatterns() {
     }
 }

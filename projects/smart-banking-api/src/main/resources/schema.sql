@@ -1,4 +1,4 @@
--- Smart Banking schema tables only: bank, customer, account, transaction_record.
+-- Smart Banking schema: bank, customer, account, transaction_record, app_user.
 -- IF NOT EXISTS keeps existing data safe when the app restarts.
 
 -- The bank that owns every account. One row is seeded in data.sql.
@@ -66,4 +66,22 @@ CREATE TABLE IF NOT EXISTS transaction_record (
     CONSTRAINT chk_txn_type   CHECK (type IN ('DEPOSIT', 'WITHDRAWAL', 'TRANSFER_IN', 'TRANSFER_OUT')),
     CONSTRAINT chk_txn_status CHECK (status IN ('SUCCESS', 'FAILED')),
     CONSTRAINT chk_txn_amount CHECK (amount > 0)
+);
+
+-- A login. username is the email in lowercase; only the BCrypt hash of the password is stored.
+-- ADMIN users are bank staff with no customer; each CUSTOMER user belongs to exactly one customer.
+CREATE TABLE IF NOT EXISTS app_user (
+    id            BIGINT       NOT NULL AUTO_INCREMENT,
+    username      VARCHAR(150) NOT NULL,
+    password_hash VARCHAR(100) NOT NULL,
+    role          VARCHAR(20)  NOT NULL,
+    customer_id   BIGINT       NULL,
+    created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    CONSTRAINT uk_app_user_username UNIQUE (username),
+    CONSTRAINT uk_app_user_customer UNIQUE (customer_id),
+    CONSTRAINT fk_app_user_customer FOREIGN KEY (customer_id) REFERENCES customer (id),
+    CONSTRAINT chk_app_user_role    CHECK (role IN ('ADMIN', 'CUSTOMER')),
+    CONSTRAINT chk_app_user_link    CHECK ((role = 'ADMIN' AND customer_id IS NULL)
+                                        OR (role = 'CUSTOMER' AND customer_id IS NOT NULL))
 );
