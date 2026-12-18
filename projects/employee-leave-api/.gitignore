@@ -1,0 +1,48 @@
+# Secrets
+.env
+
+# Build
+target/
+
+# Logs
+logs/
+*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.sts4-cache/
+
+# OS
+.DS_Store
+
+# Local Claude settings
+.claude/settings.local.json
+CLAUDE.local.md
+
+# From Spring Initializr
+HELP.md
+CLAUDE.md
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+.apt_generated
+.factorypath
+.springBeans
+*.iws
+*.ipr
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+# Personal notes and plan (not submitted)
+CLAUDE.md
+docs/
