@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: employee-leave-api
+  profiles:
+    default: dev
+  config:
+    import: optional:file:.env[.properties]
+
+app:
+  admin:
+    email: ${ADMIN_EMAIL}
+    password: ${ADMIN_PASSWORD}
+  jwt:
+    secret: ${JWT_SECRET}
+    expiry-minutes: ${JWT_EXPIRY_MINUTES}
+
+logging:
+  pattern:
+    correlation: "[%X{requestId:-}] "
+  file:
+    name: logs/employee-leave-api.log
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      max-history: 7
+      total-size-cap: 500MB

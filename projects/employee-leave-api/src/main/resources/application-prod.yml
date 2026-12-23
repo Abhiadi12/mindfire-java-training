@@ -1,0 +1,11 @@
+logging:
+  level:
+    root: INFO
+    com.mindfire.employee_leave_api: INFO
+  structured:
+    format:
+      file: ecs
+  logback:
+    rollingpolicy:
+      max-history: 30
+      total-size-cap: 2GB

@@ -1,0 +1,4 @@
+logging:
+  level:
+    root: INFO
+    com.mindfire.employee_leave_api: INFO
