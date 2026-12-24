@@ -8,7 +8,6 @@ spring:
     config:
       server:
         native:
-          # Maven starts the app in config-server/, IntelliJ in the project root. A missing folder is skipped.
           search-locations: file:./config-repo, file:../config-repo
 
 server:

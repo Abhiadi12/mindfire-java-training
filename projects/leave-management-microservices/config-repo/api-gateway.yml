@@ -1,0 +1,15 @@
+# Only for api-gateway, in every profile.
+server:
+  port: 8080
+
+# lb:// means: take the addresses from Eureka and share the calls between the running copies.
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: employee-service
+              uri: lb://employee-service
+              predicates:
+                - Path=/api/v1/employees/**

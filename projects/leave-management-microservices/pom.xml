@@ -23,6 +23,7 @@
 		<module>common-lib</module>
 		<module>config-server</module>
 		<module>discovery-server</module>
+		<module>api-gateway</module>
 		<module>employee-service</module>
 	</modules>
 
@@ -69,7 +70,6 @@
 		</plugins>
 	</build>
 
-	<!-- Pick the Spring profile when starting with Maven, for example: ./mvnw -Pqa ... -->
 	<profiles>
 		<profile>
 			<id>dev</id>
