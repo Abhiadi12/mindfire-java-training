@@ -1,0 +1,4 @@
+# Shared by every service, only in qa.
+logging:
+  level:
+    com.mindfire.leave: INFO

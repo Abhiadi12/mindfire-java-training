@@ -1,0 +1,9 @@
+# Only the name and the way to the config server live here. Everything else is in config-repo.
+# If the config server can't be reached, the service refuses to start.
+spring:
+  application:
+    name: employee-service
+  profiles:
+    default: dev
+  config:
+    import: "configserver:${CONFIG_SERVER_URL:http://localhost:8888}"

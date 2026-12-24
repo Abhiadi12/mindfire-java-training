@@ -1,0 +1,3 @@
+# Only for employee-service, in every profile.
+server:
+  port: 8081

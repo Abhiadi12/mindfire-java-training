@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: discovery-server
+
+server:
+  port: 8761
+
+# There is only one Eureka server. The hostname lets it recognise its own address, so it does not
+# treat itself as a second server, and the two flags stop it from registering with itself.
+eureka:
+  instance:
+    hostname: localhost
+  client:
+    register-with-eureka: false
+    fetch-registry: false

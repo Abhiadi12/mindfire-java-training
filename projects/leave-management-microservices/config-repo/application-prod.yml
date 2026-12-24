@@ -1,0 +1,7 @@
+# Shared by every service, only in prod. Logs are written as JSON, so log tools can read them.
+logging:
+  level:
+    com.mindfire.leave: INFO
+  structured:
+    format:
+      console: ecs

@@ -1,0 +1,26 @@
+# Secrets
+.env
+
+# Build
+target/
+
+# Logs
+logs/
+*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+
+# Maven wrapper download
+.mvn/wrapper/maven-wrapper.jar
+
+# Personal notes, plan and learning demos (not submitted)
+CLAUDE.md
+docs/
+**/learning/
+.claude/

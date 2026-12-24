@@ -1,0 +1,11 @@
+# Shared by every service, in every profile.
+
+# defaultZone must be written exactly like this, default-zone does not work.
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL}
+
+logging:
+  pattern:
+    correlation: "[%X{requestId:-}] "
