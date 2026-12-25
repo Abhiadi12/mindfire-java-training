@@ -1,0 +1,27 @@
+# Only the infrastructure runs in Docker. The Spring Boot apps run on the Mac.
+name: leave-management
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: leave-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_USER: ${DB_USERNAME:?set DB_USERNAME in .env}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      TZ: UTC
+    ports:
+      - "127.0.0.1:${DB_PORT:?set DB_PORT in .env}:3306"
+    volumes:
+      - leave-mysql-data:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+
+volumes:
+  leave-mysql-data:

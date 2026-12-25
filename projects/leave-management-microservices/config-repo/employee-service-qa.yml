@@ -1,0 +1,4 @@
+# Only for employee-service, only in qa: its own database on the same MySQL server.
+spring:
+  datasource:
+    url: jdbc:mysql://${DB_HOST}:${DB_PORT}/employee_db_qa
