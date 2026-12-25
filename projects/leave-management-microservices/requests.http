@@ -1,0 +1,32 @@
+# Sample requests, all through the gateway. Open in IntelliJ and click the green arrow.
+@base = http://localhost:8080/api/v1
+
+### List departments
+GET {{base}}/departments
+
+### Get one department
+GET {{base}}/departments/1
+
+### Create a department (201, the second time 409)
+POST {{base}}/departments
+Content-Type: application/json
+
+{
+  "name": "Legal"
+}
+
+### Rename a department
+PUT {{base}}/departments/3
+Content-Type: application/json
+
+{
+  "name": "Finance"
+}
+
+### Blank name (400)
+POST {{base}}/departments
+Content-Type: application/json
+
+{
+  "name": " "
+}

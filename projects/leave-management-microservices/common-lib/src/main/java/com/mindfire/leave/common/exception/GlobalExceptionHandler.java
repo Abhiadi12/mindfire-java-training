@@ -4,6 +4,7 @@ import com.mindfire.leave.common.dto.response.ApiFieldError;
 import com.mindfire.leave.common.dto.response.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.method.ParameterErrors;
@@ -163,6 +164,20 @@ public class GlobalExceptionHandler {
                                                              HttpServletRequest request) {
         return clientError(ErrorCode.UNSUPPORTED_MEDIA_TYPE,
                 "Content type must be application/json", request, null);
+    }
+
+    /**
+     * Handles a change the database refused because of a constraint, for example two requests
+     * saving the same unique name at the same moment.
+     *
+     * @param ex      the exception
+     * @param request the current request
+     * @return a 409 response
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiResponse<Void>> handleDataConflict(DataIntegrityViolationException ex,
+                                                                HttpServletRequest request) {
+        return clientError(ErrorCode.DATA_CONFLICT, "This change conflicts with existing data", request, null);
     }
 
     /**

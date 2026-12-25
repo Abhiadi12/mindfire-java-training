@@ -1,4 +1,8 @@
-# Only for employee-service, only in dev: also load the sample data.
+# Only for employee-service, only in dev: also load the sample data and show the SQL.
 spring:
   flyway:
     locations: classpath:db/migration,classpath:db/seed
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
