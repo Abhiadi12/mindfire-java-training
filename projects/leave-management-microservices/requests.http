@@ -30,3 +30,54 @@ Content-Type: application/json
 {
   "name": " "
 }
+
+### Delete a department (422 while it has employees)
+DELETE {{base}}/departments/1
+
+### List employees: page 0, 5 per page, newest first
+GET {{base}}/employees?page=0&size=5&sort=joinedOn,desc
+
+### Filter employees
+GET {{base}}/employees?departmentId=1&status=ACTIVE&name=das
+
+### Unknown sort field (400)
+GET {{base}}/employees?sort=salary
+
+### Get one employee
+GET {{base}}/employees/4
+
+### Create an employee (201, the second time 409)
+POST {{base}}/employees
+Content-Type: application/json
+
+{
+  "employeeCode": "EMP0100",
+  "firstName": "Asha",
+  "lastName": "Rao",
+  "email": "asha.rao@example.com",
+  "phone": "9000000100",
+  "role": "EMPLOYEE",
+  "joinedOn": "2026-12-01",
+  "departmentId": 1,
+  "managerId": 1
+}
+
+### Change an employee: Kabir moves to Finance, under Meera
+PUT {{base}}/employees/4
+Content-Type: application/json
+
+{
+  "firstName": "Kabir",
+  "lastName": "Das",
+  "email": "kabir.das@example.com",
+  "phone": "9000000004",
+  "role": "EMPLOYEE",
+  "departmentId": 3,
+  "managerId": 3
+}
+
+### Deactivate an employee (204)
+DELETE {{base}}/employees/6
+
+### Deactivate a manager who still has a team (422)
+DELETE {{base}}/employees/1

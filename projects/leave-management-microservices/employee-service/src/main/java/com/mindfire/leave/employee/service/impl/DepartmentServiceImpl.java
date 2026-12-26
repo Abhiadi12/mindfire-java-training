@@ -1,5 +1,6 @@
 package com.mindfire.leave.employee.service.impl;
 
+import com.mindfire.leave.common.exception.BusinessRuleException;
 import com.mindfire.leave.common.exception.DuplicateResourceException;
 import com.mindfire.leave.common.exception.ResourceNotFoundException;
 import com.mindfire.leave.employee.dto.request.DepartmentRequest;
@@ -7,6 +8,7 @@ import com.mindfire.leave.employee.dto.response.DepartmentResponse;
 import com.mindfire.leave.employee.entity.Department;
 import com.mindfire.leave.employee.mapper.DepartmentMapper;
 import com.mindfire.leave.employee.repository.DepartmentRepository;
+import com.mindfire.leave.employee.repository.EmployeeRepository;
 import com.mindfire.leave.employee.service.DepartmentService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,6 +27,7 @@ public class DepartmentServiceImpl implements DepartmentService {
     private static final String DEPARTMENT = "Department";
 
     private final DepartmentRepository departmentRepository;
+    private final EmployeeRepository employeeRepository;
     private final DepartmentMapper departmentMapper;
 
     /**
@@ -89,6 +92,22 @@ public class DepartmentServiceImpl implements DepartmentService {
         department.setName(name);
         log.info("Department {} renamed", id);
         return departmentMapper.toResponse(department);
+    }
+
+    /**
+     * Deletes a department. Refused while it has employees, including those who have left.
+     *
+     * @param id the department id
+     */
+    @Override
+    @Transactional
+    public void deleteDepartment(Long id) {
+        Department department = findDepartment(id);
+        if (employeeRepository.existsByDepartmentId(id)) {
+            throw new BusinessRuleException("This department still has employees");
+        }
+        departmentRepository.delete(department);
+        log.info("Department {} deleted", id);
     }
 
     /**

@@ -6,3 +6,10 @@ logging:
     format:
       console: ecs
       file: ecs
+
+# No Swagger page in prod.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

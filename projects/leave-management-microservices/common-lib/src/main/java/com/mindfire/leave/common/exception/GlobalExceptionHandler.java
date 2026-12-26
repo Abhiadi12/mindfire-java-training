@@ -4,7 +4,9 @@ import com.mindfire.leave.common.dto.response.ApiFieldError;
 import com.mindfire.leave.common.dto.response.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.method.ParameterErrors;
@@ -167,17 +169,17 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Handles a change the database refused because of a constraint, for example two requests
-     * saving the same unique name at the same moment.
+     * Handles two requests that get in each other's way: both save the same unique value (a
+     * constraint refuses the second), or both change the same row (its version no longer matches).
      *
      * @param ex      the exception
      * @param request the current request
      * @return a 409 response
      */
-    @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<ApiResponse<Void>> handleDataConflict(DataIntegrityViolationException ex,
+    @ExceptionHandler({DataIntegrityViolationException.class, OptimisticLockingFailureException.class})
+    public ResponseEntity<ApiResponse<Void>> handleDataConflict(DataAccessException ex,
                                                                 HttpServletRequest request) {
-        return clientError(ErrorCode.DATA_CONFLICT, "This change conflicts with existing data", request, null);
+        return clientError(ErrorCode.DATA_CONFLICT, "This change conflicts with existing data. Load it again and retry", request, null);
     }
 
     /**

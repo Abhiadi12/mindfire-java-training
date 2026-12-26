@@ -13,3 +13,16 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+  # A client can't ask for more than 100 rows at once.
+  data:
+    web:
+      pageable:
+        max-page-size: 100
+
+springdoc:
+  default-produces-media-type: application/json
+
+# Hibernate would write the refused value into the log, and that can be an email or a phone number.
+logging:
+  level:
+    org.hibernate.orm.jdbc.error: "OFF"

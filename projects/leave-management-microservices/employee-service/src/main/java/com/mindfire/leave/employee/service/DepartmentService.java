@@ -39,4 +39,11 @@ public interface DepartmentService {
      * @return the changed department
      */
     DepartmentResponse renameDepartment(Long id, DepartmentRequest request);
+
+    /**
+     * Deletes an empty department.
+     *
+     * @param id the department id
+     */
+    void deleteDepartment(Long id);
 }
