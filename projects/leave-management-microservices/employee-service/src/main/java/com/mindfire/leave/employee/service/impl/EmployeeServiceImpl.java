@@ -71,7 +71,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         employeeRepository.save(employee);
         log.info("Employee {} created", employee.getId());
-        emailService.sendPassword(employee.getEmail(), employee.getFirstName(), password);
+        emailService.sendPassword(employee.getId(), employee.getEmail(), employee.getFirstName(), password);
         return employeeMapper.toResponse(employee);
     }
 
