@@ -13,6 +13,9 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+  mail:
+    host: ${MAIL_HOST}
+    port: ${MAIL_PORT}
   # A client can't ask for more than 100 rows at once.
   data:
     web:

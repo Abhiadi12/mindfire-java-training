@@ -17,13 +17,16 @@ import com.mindfire.leave.employee.mapper.EmployeeMapper;
 import com.mindfire.leave.employee.repository.DepartmentRepository;
 import com.mindfire.leave.employee.repository.EmployeeRepository;
 import com.mindfire.leave.employee.repository.EmployeeSpecifications;
+import com.mindfire.leave.employee.service.EmailService;
 import com.mindfire.leave.employee.service.EmployeeService;
+import com.mindfire.leave.employee.util.PasswordGenerator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,9 +48,12 @@ public class EmployeeServiceImpl implements EmployeeService {
     private final EmployeeRepository employeeRepository;
     private final DepartmentRepository departmentRepository;
     private final EmployeeMapper employeeMapper;
+    private final PasswordEncoder passwordEncoder;
+    private final EmailService emailService;
 
     /**
-     * Refuses a code, email or phone the company already uses, then saves the employee.
+     * Refuses a code the company already uses, then saves the employee and emails them a random
+     * first password. Only the hash of it is stored. The database refuses a used email or phone.
      *
      * @param request the validated request
      * @return the created employee
@@ -55,17 +61,17 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     @Transactional
     public EmployeeResponse createEmployee(CreateEmployeeRequest request) {
-        Employee employee = employeeMapper.toEntity(request,
+        String password = PasswordGenerator.generate();
+        Employee employee = employeeMapper.toEntity(request, passwordEncoder.encode(password),
                 findDepartment(request.departmentId()), findManager(request.managerId()));
 
         if (employeeRepository.existsByEmployeeCode(employee.getEmployeeCode())) {
             throw new DuplicateResourceException(EMPLOYEE, "employee code");
         }
-        checkEmailIsFree(employee.getEmail());
-        checkPhoneIsFree(employee.getPhone());
 
         employeeRepository.save(employee);
         log.info("Employee {} created", employee.getId());
+        emailService.sendPassword(employee.getEmail(), employee.getFirstName(), password);
         return employeeMapper.toResponse(employee);
     }
 
@@ -114,20 +120,13 @@ public class EmployeeServiceImpl implements EmployeeService {
         Employee manager = findManager(request.managerId());
         checkNoCircle(employee, manager);
 
-        String email = request.email().toLowerCase(Locale.ROOT);
-        if (!email.equals(employee.getEmail())) {
-            checkEmailIsFree(email);
-        }
-        if (!request.phone().equals(employee.getPhone())) {
-            checkPhoneIsFree(request.phone());
-        }
         if (request.role() == Role.EMPLOYEE) {
             checkHasNoTeam(id);
         }
 
         employee.setFirstName(request.firstName().strip());
         employee.setLastName(request.lastName().strip());
-        employee.setEmail(email);
+        employee.setEmail(request.email().toLowerCase(Locale.ROOT));
         employee.setPhone(request.phone());
         employee.setRole(request.role());
         employee.setDepartment(department);
@@ -213,28 +212,6 @@ public class EmployeeServiceImpl implements EmployeeService {
     private void checkHasNoTeam(Long id) {
         if (employeeRepository.existsByManagerIdAndStatus(id, EmployeeStatus.ACTIVE)) {
             throw new BusinessRuleException("This person still has a team. Give the team another manager first");
-        }
-    }
-
-    /**
-     * Refuses an email the company already uses.
-     *
-     * @param email the email, in lowercase
-     */
-    private void checkEmailIsFree(String email) {
-        if (employeeRepository.existsByEmail(email)) {
-            throw new DuplicateResourceException(EMPLOYEE, "email");
-        }
-    }
-
-    /**
-     * Refuses a phone number the company already uses.
-     *
-     * @param phone the phone number
-     */
-    private void checkPhoneIsFree(String phone) {
-        if (employeeRepository.existsByPhone(phone)) {
-            throw new DuplicateResourceException(EMPLOYEE, "phone");
         }
     }
 

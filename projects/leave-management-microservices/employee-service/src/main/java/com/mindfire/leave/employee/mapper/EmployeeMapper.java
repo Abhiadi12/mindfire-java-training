@@ -16,18 +16,20 @@ public class EmployeeMapper {
     /**
      * Makes a new, not yet saved, active employee.
      *
-     * @param request    the validated request
-     * @param department the department the person works in
-     * @param manager    the person's manager, or {@code null}
+     * @param request      the validated request
+     * @param passwordHash the BCrypt hash of the first password
+     * @param department   the department the person works in
+     * @param manager      the person's manager, or {@code null}
      * @return the new entity
      */
-    public Employee toEntity(CreateEmployeeRequest request, Department department, Employee manager) {
+    public Employee toEntity(CreateEmployeeRequest request, String passwordHash, Department department, Employee manager) {
         return Employee.builder()
                 .employeeCode(request.employeeCode())
                 .firstName(request.firstName().strip())
                 .lastName(request.lastName().strip())
                 .email(request.email().toLowerCase(Locale.ROOT))
                 .phone(request.phone())
+                .passwordHash(passwordHash)
                 .role(request.role())
                 .status(EmployeeStatus.ACTIVE)
                 .joinedOn(request.joinedOn())

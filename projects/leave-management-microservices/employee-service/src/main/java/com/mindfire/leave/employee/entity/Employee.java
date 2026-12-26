@@ -10,7 +10,6 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import jakarta.persistence.Version;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -52,6 +51,9 @@ public class Employee extends BaseEntity {
     @Column(name = "phone", nullable = false, length = 10)
     private String phone;
 
+    @Column(name = "password_hash", length = 100)
+    private String passwordHash;
+
     @Setter
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false, length = 20)
@@ -76,11 +78,6 @@ public class Employee extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "manager_id")
     private Employee manager;
-
-    /** Goes up by one on every update, so two people can't overwrite each other's change. */
-    @Version
-    @Column(name = "version", nullable = false)
-    private Long version;
 
     /**
      * Gives the first and last name together.

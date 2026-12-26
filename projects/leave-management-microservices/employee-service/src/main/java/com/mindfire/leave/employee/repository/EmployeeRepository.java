@@ -45,22 +45,6 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long>, JpaSp
     boolean existsByEmployeeCode(String employeeCode);
 
     /**
-     * Checks if an email is taken.
-     *
-     * @param email the email, in lowercase
-     * @return {@code true} if it is taken
-     */
-    boolean existsByEmail(String email);
-
-    /**
-     * Checks if a phone number is taken.
-     *
-     * @param phone the phone number
-     * @return {@code true} if it is taken
-     */
-    boolean existsByPhone(String phone);
-
-    /**
      * Checks if someone reports to this manager.
      *
      * @param managerId the manager's id

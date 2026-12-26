@@ -14,7 +14,6 @@ CREATE TABLE employee (
     manager_id    BIGINT       NULL,
     created_at    DATETIME(6)  NOT NULL,
     updated_at    DATETIME(6)  NOT NULL,
-    version       BIGINT       NOT NULL DEFAULT 0,
     PRIMARY KEY (id),
     CONSTRAINT uk_employee_tenant_code  UNIQUE (tenant_id, employee_code),
     CONSTRAINT uk_employee_tenant_email UNIQUE (tenant_id, email),
