@@ -1,0 +1,35 @@
+package com.mindfire.leave.employee.config;
+
+import com.mindfire.leave.common.security.SecurityErrorHandler;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
+
+/** Who may call which URL of this service. */
+@Configuration
+public class SecurityConfig {
+
+    /**
+     * Swagger is open, everything else needs a logged-in caller.
+     *
+     * @param http                 Spring Security's builder
+     * @param securityErrorHandler writes the 401 in our JSON shape
+     * @return the filter chain that every request passes through
+     * @throws Exception if the rules can't be built
+     */
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http,
+                                                   SecurityErrorHandler securityErrorHandler) throws Exception {
+        return http
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                        .anyRequest().authenticated())
+                .exceptionHandling(errors -> errors
+                        .authenticationEntryPoint(securityErrorHandler))
+                .build();
+    }
+}
