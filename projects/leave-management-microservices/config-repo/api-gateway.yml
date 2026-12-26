@@ -12,4 +12,4 @@ spring:
             - id: employee-service
               uri: lb://employee-service
               predicates:
-                - Path=/api/v1/employees/**,/api/v1/departments/**
+                - Path=/api/v1/admins/**,/api/v1/employees/**,/api/v1/departments/**

@@ -184,7 +184,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         Employee manager = employeeRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Manager", "id", id));
         if (manager.getStatus() != EmployeeStatus.ACTIVE || manager.getRole() == Role.EMPLOYEE) {
-            throw new BusinessRuleException("The manager must be active and have the role MANAGER or ADMIN");
+            throw new BusinessRuleException("The manager must be active and have the role MANAGER");
         }
         return manager;
     }

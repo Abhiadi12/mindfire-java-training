@@ -81,3 +81,12 @@ DELETE {{base}}/employees/6
 
 ### Deactivate a manager who still has a team (422)
 DELETE {{base}}/employees/1
+
+### Create another admin (201, the second time 409)
+POST {{base}}/admins
+Content-Type: application/json
+
+{
+  "name": "Rahul Jain",
+  "email": "rahul.jain@example.com"
+}
