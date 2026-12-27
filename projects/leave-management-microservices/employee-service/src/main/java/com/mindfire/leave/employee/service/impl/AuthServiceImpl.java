@@ -2,16 +2,20 @@ package com.mindfire.leave.employee.service.impl;
 
 import com.mindfire.leave.common.tenant.TenantContext;
 import com.mindfire.leave.employee.dto.request.LoginRequest;
+import com.mindfire.leave.employee.dto.request.RefreshTokenRequest;
 import com.mindfire.leave.employee.dto.response.LoginResponse;
 import com.mindfire.leave.employee.entity.Admin;
 import com.mindfire.leave.employee.entity.Employee;
+import com.mindfire.leave.employee.entity.RefreshToken;
 import com.mindfire.leave.employee.entity.Tenant;
 import com.mindfire.leave.employee.enums.EmployeeStatus;
 import com.mindfire.leave.employee.exception.InvalidCredentialsException;
+import com.mindfire.leave.employee.exception.InvalidRefreshTokenException;
 import com.mindfire.leave.employee.repository.AdminRepository;
 import com.mindfire.leave.employee.repository.EmployeeRepository;
 import com.mindfire.leave.employee.repository.TenantRepository;
 import com.mindfire.leave.employee.service.AuthService;
+import com.mindfire.leave.employee.service.RefreshTokenService;
 import com.mindfire.leave.employee.service.TokenService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,17 +30,20 @@ import java.util.Locale;
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
 
+    private static final String ADMIN = "ADMIN";
+
     private final TenantRepository tenantRepository;
     private final EmployeeRepository employeeRepository;
     private final AdminRepository adminRepository;
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
+    private final RefreshTokenService refreshTokenService;
 
     /**
      * Without a company code the caller must be an admin, with one an employee.
      *
      * @param request the login details
-     * @return who logged in
+     * @return the tokens and the role
      */
     @Override
     public LoginResponse login(LoginRequest request) {
@@ -48,18 +55,67 @@ public class AuthServiceImpl implements AuthService {
     }
 
     /**
+     * Uses up the old refresh token and gives new tokens. Reads the role again, because it may have
+     * changed since the last time.
+     *
+     * @param request the refresh token
+     * @return the new tokens and the role
+     */
+    @Override
+    public LoginResponse refresh(RefreshTokenRequest request) {
+        RefreshToken old = refreshTokenService.use(request.refreshToken());
+        String role = findRole(old.getUserId(), old.getTenantId());
+        log.info("{} {} refreshed the login", role, old.getUserId());
+        return new LoginResponse(tokenService.createToken(old.getUserId(), role, old.getTenantId()),
+                refreshTokenService.createNext(old), role);
+    }
+
+    /**
+     * Cancels the refresh token. The access token still works until it expires.
+     *
+     * @param request the refresh token
+     */
+    @Override
+    public void logout(RefreshTokenRequest request) {
+        refreshTokenService.cancel(request.refreshToken());
+    }
+
+    /**
+     * Finds the current role. Stops if the person has left.
+     *
+     * @param userId   the employee id or admin id
+     * @param tenantId the company, or {@code null} for an admin
+     * @return EMPLOYEE, MANAGER or ADMIN
+     */
+    private String findRole(Long userId, Long tenantId) {
+        if (tenantId == null) {
+            return ADMIN;
+        }
+        TenantContext.set(tenantId);
+        try {
+            return employeeRepository.findById(userId)
+                    .filter(employee -> employee.getStatus() == EmployeeStatus.ACTIVE)
+                    .map(employee -> employee.getRole().name())
+                    .orElseThrow(InvalidRefreshTokenException::new);
+        } finally {
+            TenantContext.clear();
+        }
+    }
+
+    /**
      * Logs in an admin.
      *
      * @param email    the email, in lowercase
      * @param password the typed password
-     * @return the admin's id and role
+     * @return the tokens and the role
      */
     private LoginResponse loginAdmin(String email, String password) {
         Admin admin = adminRepository.findByEmail(email)
                 .orElseThrow(InvalidCredentialsException::new);
         checkPassword(password, admin.getPasswordHash());
         log.info("Admin {} logged in", admin.getId());
-        return new LoginResponse(tokenService.createToken(admin.getId(), "ADMIN", null), "ADMIN");
+        return new LoginResponse(tokenService.createToken(admin.getId(), ADMIN, null),
+                refreshTokenService.create(admin.getId(), null), ADMIN);
     }
 
     /**
@@ -68,7 +124,7 @@ public class AuthServiceImpl implements AuthService {
      * @param companyCode the company code
      * @param email       the email, in lowercase
      * @param password    the typed password
-     * @return the employee's id and role
+     * @return the tokens and the role
      */
     private LoginResponse loginEmployee(String companyCode, String email, String password) {
         Tenant tenant = tenantRepository.findByCode(companyCode.toUpperCase(Locale.ROOT))
@@ -83,7 +139,8 @@ public class AuthServiceImpl implements AuthService {
             }
             log.info("Employee {} logged in", employee.getId());
             String role = employee.getRole().name();
-            return new LoginResponse(tokenService.createToken(employee.getId(), role, tenant.getId()), role);
+            return new LoginResponse(tokenService.createToken(employee.getId(), role, tenant.getId()),
+                    refreshTokenService.create(employee.getId(), tenant.getId()), role);
         } finally {
             TenantContext.clear();
         }

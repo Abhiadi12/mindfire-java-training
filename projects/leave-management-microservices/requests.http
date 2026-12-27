@@ -12,7 +12,10 @@ Content-Type: application/json
   "password": "Test@123"
 }
 
-> {% client.global.set("token", response.body.data.token); %}
+> {%
+  client.global.set("token", response.body.data.token);
+  client.global.set("refreshToken", response.body.data.refreshToken);
+%}
 
 ### Log in as an admin: no company code
 POST {{base}}/auth/login
@@ -23,7 +26,10 @@ Content-Type: application/json
   "password": "Admin@123"
 }
 
-> {% client.global.set("token", response.body.data.token); %}
+> {%
+  client.global.set("token", response.body.data.token);
+  client.global.set("refreshToken", response.body.data.refreshToken);
+%}
 
 ### Wrong company (401)
 POST {{base}}/auth/login
@@ -33,6 +39,27 @@ Content-Type: application/json
   "companyCode": "GREENLEAF",
   "email": "priya.nair@example.com",
   "password": "Test@123"
+}
+
+### Get new tokens (the same refresh token a second time: 401)
+POST {{base}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+> {%
+  client.global.set("token", response.body.data.token);
+  client.global.set("refreshToken", response.body.data.refreshToken);
+%}
+
+### Log out (a refresh after this: 401)
+POST {{base}}/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
 }
 
 ### List departments

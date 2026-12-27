@@ -25,6 +25,9 @@ spring:
 app:
   admin:
     default-password: ${ADMIN_DEFAULT_PASSWORD}
+  # How long a login lasts before the password is needed again, for example 12h or 3d.
+  refresh-token:
+    valid-for: 3d
 
 springdoc:
   default-produces-media-type: application/json
