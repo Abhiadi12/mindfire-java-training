@@ -10,19 +10,21 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface DepartmentRepository extends JpaRepository<Department, Long> {
 
     /**
-     * Checks if a name is taken.
+     * Checks if a name is taken in a company.
      *
-     * @param name the department name
+     * @param tenantId the company
+     * @param name     the department name
      * @return {@code true} if a department has this name
      */
-    boolean existsByName(String name);
+    boolean existsByTenantIdAndName(Long tenantId, String name);
 
     /**
-     * Checks if a name is taken by a different department.
+     * Checks if a name is taken by a different department of a company.
      *
-     * @param name the department name
-     * @param id   the department to leave out of the check
+     * @param tenantId the company
+     * @param name     the department name
+     * @param id       the department to leave out of the check
      * @return {@code true} if another department has this name
      */
-    boolean existsByNameAndIdNot(String name, Long id);
+    boolean existsByTenantIdAndNameAndIdNot(Long tenantId, String name, Long id);
 }

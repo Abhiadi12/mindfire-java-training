@@ -18,6 +18,9 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -55,6 +58,7 @@ public class EmployeeController {
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "Code, email or phone is already used")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "422", description = "This person can't be a manager")
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<EmployeeResponse>> createEmployee(
             @Valid @RequestBody CreateEmployeeRequest request) {
         EmployeeResponse employee = employeeService.createEmployee(request);
@@ -63,7 +67,7 @@ public class EmployeeController {
     }
 
     /**
-     * Returns one employee.
+     * Returns one employee. Employees see themselves, managers also their team, admins everyone.
      *
      * @param id the employee id
      * @return 200 OK with the employee
@@ -71,21 +75,24 @@ public class EmployeeController {
     @Operation(summary = "Get an employee by id")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Employee found")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "The id is not a positive number")
-    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "No such employee")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "No such employee (admin only)")
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or @accessChecker.canView(#id, authentication.name)")
     public ResponseEntity<ApiResponse<EmployeeResponse>> getEmployee(
             @PathVariable @Positive(message = ID_MESSAGE) Long id) {
         return ResponseEntity.ok(ApiResponse.success("Employee found", employeeService.getEmployee(id)));
     }
 
     /**
-     * Returns one page of employees. All filters are optional and work together.
+     * Returns one page of employees. All filters are optional and work together. A manager gets
+     * only their own team.
      *
      * @param departmentId only this department
      * @param role         only this role
      * @param status       only this status
      * @param name         a part of the full name
      * @param pageable     the page number, size and order
+     * @param token        the caller's token
      * @return 200 OK with the page, which may be empty
      */
     @Operation(summary = "List employees",
@@ -94,13 +101,17 @@ public class EmployeeController {
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "One page, may be empty")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Unknown sort field or filter value")
     @GetMapping
+    @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN')")
     public ResponseEntity<ApiResponse<PageResponse<EmployeeResponse>>> getEmployees(
             @RequestParam(required = false) Long departmentId,
             @RequestParam(required = false) Role role,
             @RequestParam(required = false) EmployeeStatus status,
             @RequestParam(required = false) String name,
-            @ParameterObject @PageableDefault(size = 20, sort = "lastName") Pageable pageable) {
-        EmployeeFilter filter = new EmployeeFilter(departmentId, role, status, name);
+            @ParameterObject @PageableDefault(size = 20, sort = "lastName") Pageable pageable,
+            @AuthenticationPrincipal Jwt token) {
+        boolean isManager = "MANAGER".equals(token.getClaimAsString("role"));
+        Long managerId = isManager ? Long.valueOf(token.getSubject()) : null;
+        EmployeeFilter filter = new EmployeeFilter(departmentId, role, status, name, managerId);
         PageResponse<EmployeeResponse> page = employeeService.getEmployees(filter, pageable);
         return ResponseEntity.ok(ApiResponse.success("%d employee(s) found".formatted(page.totalElements()), page));
     }
@@ -119,6 +130,7 @@ public class EmployeeController {
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "Email or phone is already used, or someone else changed this employee")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "422", description = "A manager rule is broken")
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<EmployeeResponse>> updateEmployee(
             @PathVariable @Positive(message = ID_MESSAGE) Long id,
             @Valid @RequestBody UpdateEmployeeRequest request) {
@@ -137,6 +149,7 @@ public class EmployeeController {
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "No such employee")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "422", description = "The person still has a team")
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deactivateEmployee(@PathVariable @Positive(message = ID_MESSAGE) Long id) {
         employeeService.deactivateEmployee(id);
         return ResponseEntity.noContent().build();

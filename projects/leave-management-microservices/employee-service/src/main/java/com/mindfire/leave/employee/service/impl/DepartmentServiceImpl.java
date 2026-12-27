@@ -3,12 +3,15 @@ package com.mindfire.leave.employee.service.impl;
 import com.mindfire.leave.common.exception.BusinessRuleException;
 import com.mindfire.leave.common.exception.DuplicateResourceException;
 import com.mindfire.leave.common.exception.ResourceNotFoundException;
+import com.mindfire.leave.employee.dto.request.CreateDepartmentRequest;
 import com.mindfire.leave.employee.dto.request.DepartmentRequest;
 import com.mindfire.leave.employee.dto.response.DepartmentResponse;
 import com.mindfire.leave.employee.entity.Department;
+import com.mindfire.leave.employee.entity.Tenant;
 import com.mindfire.leave.employee.mapper.DepartmentMapper;
 import com.mindfire.leave.employee.repository.DepartmentRepository;
 import com.mindfire.leave.employee.repository.EmployeeRepository;
+import com.mindfire.leave.employee.repository.TenantRepository;
 import com.mindfire.leave.employee.service.DepartmentService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Locale;
 
 /** Default {@link DepartmentService}. */
 @Slf4j
@@ -26,21 +30,27 @@ public class DepartmentServiceImpl implements DepartmentService {
 
     private static final String DEPARTMENT = "Department";
 
+    private final TenantRepository tenantRepository;
     private final DepartmentRepository departmentRepository;
     private final EmployeeRepository employeeRepository;
     private final DepartmentMapper departmentMapper;
 
     /**
-     * Refuses a name the company already uses, then saves the department.
+     * Finds the company, refuses a name it already uses, then saves the department.
      *
      * @param request the validated request
      * @return the created department
      */
     @Override
     @Transactional
-    public DepartmentResponse createDepartment(DepartmentRequest request) {
+    public DepartmentResponse createDepartment(CreateDepartmentRequest request) {
+        String code = request.companyCode().strip().toUpperCase(Locale.ROOT);
+        Tenant tenant = tenantRepository.findByCode(code)
+                .orElseThrow(() -> new ResourceNotFoundException("Company", "code", code));
+
         Department department = departmentMapper.toEntity(request);
-        if (departmentRepository.existsByName(department.getName())) {
+        department.setTenantId(tenant.getId());
+        if (departmentRepository.existsByTenantIdAndName(tenant.getId(), department.getName())) {
             throw new DuplicateResourceException(DEPARTMENT, "name");
         }
         departmentRepository.save(department);
@@ -86,7 +96,7 @@ public class DepartmentServiceImpl implements DepartmentService {
     public DepartmentResponse renameDepartment(Long id, DepartmentRequest request) {
         Department department = findDepartment(id);
         String name = request.name().strip();
-        if (departmentRepository.existsByNameAndIdNot(name, id)) {
+        if (departmentRepository.existsByTenantIdAndNameAndIdNot(department.getTenantId(), name, id)) {
             throw new DuplicateResourceException(DEPARTMENT, "name");
         }
         department.setName(name);

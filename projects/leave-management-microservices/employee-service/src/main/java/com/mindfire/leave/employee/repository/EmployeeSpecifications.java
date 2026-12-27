@@ -36,6 +36,9 @@ public final class EmployeeSpecifications {
                 var fullName = builder.concat(builder.concat(employee.get("firstName"), " "), employee.get("lastName"));
                 conditions.add(builder.like(fullName, "%" + filter.name().strip() + "%"));
             }
+            if (filter.managerId() != null) {
+                conditions.add(builder.equal(employee.get("manager").get("id"), filter.managerId()));
+            }
             return builder.and(conditions.toArray(new Predicate[0]));
         };
     }

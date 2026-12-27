@@ -1,5 +1,6 @@
 package com.mindfire.leave.employee.service;
 
+import com.mindfire.leave.employee.dto.request.CreateDepartmentRequest;
 import com.mindfire.leave.employee.dto.request.DepartmentRequest;
 import com.mindfire.leave.employee.dto.response.DepartmentResponse;
 
@@ -14,7 +15,7 @@ public interface DepartmentService {
      * @param request the validated request
      * @return the created department
      */
-    DepartmentResponse createDepartment(DepartmentRequest request);
+    DepartmentResponse createDepartment(CreateDepartmentRequest request);
 
     /**
      * Returns one department.

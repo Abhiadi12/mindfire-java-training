@@ -9,6 +9,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.method.ParameterErrors;
 import org.springframework.validation.method.ParameterValidationResult;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
@@ -180,6 +181,19 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleDataConflict(DataAccessException ex,
                                                                 HttpServletRequest request) {
         return clientError(ErrorCode.DATA_CONFLICT, "This change conflicts with existing data. Load it again and retry", request, null);
+    }
+
+    /**
+     * Handles a logged-in caller whose role may not do this, refused by {@code @PreAuthorize}.
+     *
+     * @param ex      the exception
+     * @param request the current request
+     * @return a 403 response
+     */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleAccessDenied(AccessDeniedException ex,
+                                                                HttpServletRequest request) {
+        return clientError(ErrorCode.ACCESS_DENIED, "You are not allowed to do this", request, null);
     }
 
     /**

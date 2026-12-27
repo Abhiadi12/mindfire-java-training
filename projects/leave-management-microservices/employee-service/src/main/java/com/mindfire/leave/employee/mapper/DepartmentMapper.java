@@ -1,6 +1,6 @@
 package com.mindfire.leave.employee.mapper;
 
-import com.mindfire.leave.employee.dto.request.DepartmentRequest;
+import com.mindfire.leave.employee.dto.request.CreateDepartmentRequest;
 import com.mindfire.leave.employee.dto.response.DepartmentResponse;
 import com.mindfire.leave.employee.entity.Department;
 import org.springframework.stereotype.Component;
@@ -15,7 +15,7 @@ public class DepartmentMapper {
      * @param request the validated request
      * @return the new entity
      */
-    public Department toEntity(DepartmentRequest request) {
+    public Department toEntity(CreateDepartmentRequest request) {
         return Department.builder().name(request.name().strip()).build();
     }
 

@@ -52,7 +52,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     private final EmailService emailService;
 
     /**
-     * Refuses a code the company already uses, then saves the employee and emails them a random
+     * Takes the company from the department, refuses a code it already uses, then saves the employee and emails them a random
      * first password. Only the hash of it is stored. The database refuses a used email or phone.
      *
      * @param request the validated request
@@ -61,11 +61,15 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     @Transactional
     public EmployeeResponse createEmployee(CreateEmployeeRequest request) {
-        String password = PasswordGenerator.generate();
-        Employee employee = employeeMapper.toEntity(request, passwordEncoder.encode(password),
-                findDepartment(request.departmentId()), findManager(request.managerId()));
+        Department department = findDepartment(request.departmentId());
+        Long tenantId = department.getTenantId();
+        Employee manager = findManager(request.managerId(), tenantId);
 
-        if (employeeRepository.existsByEmployeeCode(employee.getEmployeeCode())) {
+        String password = PasswordGenerator.generate();
+        Employee employee = employeeMapper.toEntity(request, passwordEncoder.encode(password), department, manager);
+        employee.setTenantId(tenantId);
+
+        if (employeeRepository.existsByTenantIdAndEmployeeCode(tenantId, employee.getEmployeeCode())) {
             throw new DuplicateResourceException(EMPLOYEE, "employee code");
         }
 
@@ -117,7 +121,10 @@ public class EmployeeServiceImpl implements EmployeeService {
     public EmployeeResponse updateEmployee(Long id, UpdateEmployeeRequest request) {
         Employee employee = findEmployee(id);
         Department department = findDepartment(request.departmentId());
-        Employee manager = findManager(request.managerId());
+        if (!department.getTenantId().equals(employee.getTenantId())) {
+            throw new BusinessRuleException("The department must belong to the same company");
+        }
+        Employee manager = findManager(request.managerId(), employee.getTenantId());
         checkNoCircle(employee, manager);
 
         if (request.role() == Role.EMPLOYEE) {
@@ -174,15 +181,19 @@ public class EmployeeServiceImpl implements EmployeeService {
     /**
      * Loads a manager and checks that this person can have a team.
      *
-     * @param id the manager's id, or {@code null} for none
+     * @param id       the manager's id, or {@code null} for none
+     * @param tenantId the company of the employee
      * @return the manager, or {@code null}
      */
-    private Employee findManager(Long id) {
+    private Employee findManager(Long id, Long tenantId) {
         if (id == null) {
             return null;
         }
         Employee manager = employeeRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Manager", "id", id));
+        if (!manager.getTenantId().equals(tenantId)) {
+            throw new BusinessRuleException("The manager must belong to the same company");
+        }
         if (manager.getStatus() != EmployeeStatus.ACTIVE || manager.getRole() == Role.EMPLOYEE) {
             throw new BusinessRuleException("The manager must be active and have the role MANAGER");
         }

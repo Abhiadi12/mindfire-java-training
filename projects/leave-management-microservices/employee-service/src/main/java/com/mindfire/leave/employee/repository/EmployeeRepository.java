@@ -45,12 +45,22 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long>, JpaSp
     Optional<Employee> findByEmail(String email);
 
     /**
-     * Checks if an employee code is taken.
+     * Checks if an employee code is taken in a company.
      *
+     * @param tenantId     the company
      * @param employeeCode the code
      * @return {@code true} if it is taken
      */
-    boolean existsByEmployeeCode(String employeeCode);
+    boolean existsByTenantIdAndEmployeeCode(Long tenantId, String employeeCode);
+
+    /**
+     * Checks if this employee reports to this manager.
+     *
+     * @param id        the employee id
+     * @param managerId the manager's id
+     * @return {@code true} if they do
+     */
+    boolean existsByIdAndManagerId(Long id, Long managerId);
 
     /**
      * Checks if someone reports to this manager.

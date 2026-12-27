@@ -43,12 +43,13 @@ Authorization: Bearer {{token}}
 GET {{base}}/departments/1
 Authorization: Bearer {{token}}
 
-### Create a department (201, the second time 409)
+### Create a department: only an admin (employee or manager: 403)
 POST {{base}}/departments
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
+  "companyCode": "MINDFIRE",
   "name": "Legal"
 }
 

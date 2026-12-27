@@ -1,6 +1,7 @@
 package com.mindfire.leave.employee.controller;
 
 import com.mindfire.leave.common.dto.response.ApiResponse;
+import com.mindfire.leave.employee.dto.request.CreateDepartmentRequest;
 import com.mindfire.leave.employee.dto.request.DepartmentRequest;
 import com.mindfire.leave.employee.dto.response.DepartmentResponse;
 import com.mindfire.leave.employee.service.DepartmentService;
@@ -10,6 +11,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -47,11 +49,13 @@ public class DepartmentController {
      */
     @Operation(summary = "Create a department")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201", description = "Department created")
-    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "The name is not valid")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "A field is not valid")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "No such company")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "The name is already used")
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<DepartmentResponse>> createDepartment(
-            @Valid @RequestBody DepartmentRequest request) {
+            @Valid @RequestBody CreateDepartmentRequest request) {
         DepartmentResponse department = departmentService.createDepartment(request);
         return ResponseEntity.created(URI.create("/api/v1/departments/" + department.id()))
                 .body(ApiResponse.success("Department created", department));
@@ -100,6 +104,7 @@ public class DepartmentController {
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "No such department")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "The name is already used")
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<DepartmentResponse>> renameDepartment(
             @PathVariable @Positive(message = ID_MESSAGE) Long id,
             @Valid @RequestBody DepartmentRequest request) {
@@ -118,6 +123,7 @@ public class DepartmentController {
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "No such department")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "422", description = "It still has employees")
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteDepartment(@PathVariable @Positive(message = ID_MESSAGE) Long id) {
         departmentService.deleteDepartment(id);
         return ResponseEntity.noContent().build();

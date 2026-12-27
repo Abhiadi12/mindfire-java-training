@@ -6,6 +6,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.MappedSuperclass;
 import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.TenantId;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -16,7 +17,7 @@ import java.time.Instant;
  * The columns every company-owned table has. It has no table of its own.
  *
  * <p>
- * Nothing here can be set from outside: the id comes from MySQL, the rest from Hibernate.
+ * Only the company can be set from outside. The id comes from MySQL, the times from Hibernate.
  */
 @Getter
 @MappedSuperclass
@@ -26,7 +27,11 @@ public abstract class BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** The company that owns this row. Hibernate fills it and adds it to every query. */
+    /**
+     * The company that owns this row. Hibernate adds it to every query. Set it yourself when an
+     * admin creates the row, because an admin has no company.
+     */
+    @Setter
     @TenantId
     @Column(name = "tenant_id", nullable = false, updatable = false)
     private Long tenantId;

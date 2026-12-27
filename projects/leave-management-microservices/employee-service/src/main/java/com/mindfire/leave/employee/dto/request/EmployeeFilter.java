@@ -10,6 +10,7 @@ import com.mindfire.leave.employee.enums.Role;
  * @param role         only this role
  * @param status       only this status
  * @param name         a part of the full name
+ * @param managerId    only people who report to this manager
  */
-public record EmployeeFilter(Long departmentId, Role role, EmployeeStatus status, String name) {
+public record EmployeeFilter(Long departmentId, Role role, EmployeeStatus status, String name, Long managerId) {
 }
