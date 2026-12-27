@@ -25,6 +25,7 @@
 		<module>discovery-server</module>
 		<module>api-gateway</module>
 		<module>employee-service</module>
+		<module>leave-service</module>
 	</modules>
 
 	<properties>

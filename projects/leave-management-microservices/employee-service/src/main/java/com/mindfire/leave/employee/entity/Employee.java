@@ -1,5 +1,6 @@
 package com.mindfire.leave.employee.entity;
 
+import com.mindfire.leave.common.entity.BaseEntity;
 import com.mindfire.leave.employee.enums.EmployeeStatus;
 import com.mindfire.leave.employee.enums.Role;
 import jakarta.persistence.Column;

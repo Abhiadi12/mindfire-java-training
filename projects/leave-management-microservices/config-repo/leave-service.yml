@@ -1,0 +1,20 @@
+# Only for leave-service, in every profile.
+server:
+  port: 8082
+
+spring:
+  datasource:
+    url: jdbc:mysql://${DB_HOST}:${DB_PORT}/leave_db
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  flyway:
+    locations: classpath:db/migration
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+# Hibernate would write the refused value into the log.
+logging:
+  level:
+    org.hibernate.orm.jdbc.error: "OFF"

@@ -1,0 +1,4 @@
+# Only for leave-service, only in dev: show the SQL.
+logging:
+  level:
+    org.hibernate.SQL: DEBUG

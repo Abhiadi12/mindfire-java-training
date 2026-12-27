@@ -13,8 +13,8 @@ import tools.jackson.databind.json.JsonMapper;
 import java.io.IOException;
 
 /**
- * Handles authentication failures by returning an HTTP 401 Unauthorized response
- * in the application's standard {@link ApiResponse} format.
+ * Instead of returing spring boot own message when an invalid token or token missing come.
+ * It helps to implement own Response structure
  *
  * <p>This handler is invoked by Spring Security when an unauthenticated request
  * attempts to access a protected resource. Since these failures occur within

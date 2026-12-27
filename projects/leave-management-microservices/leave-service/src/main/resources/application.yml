@@ -1,0 +1,12 @@
+# Only the name, the secrets file and the way to the config server live here. The rest is in config-repo.
+# If the config server can't be reached, the service refuses to start.
+spring:
+  application:
+    name: leave-service
+  profiles:
+    default: dev
+  config:
+    import:
+      - "optional:file:./.env[.properties]"
+      - "optional:file:../.env[.properties]"
+      - "configserver:${CONFIG_SERVER_URL:http://localhost:8888}"

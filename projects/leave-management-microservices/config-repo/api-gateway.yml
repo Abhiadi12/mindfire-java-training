@@ -13,3 +13,7 @@ spring:
               uri: lb://employee-service
               predicates:
                 - Path=/api/v1/auth/**,/api/v1/admins/**,/api/v1/employees/**,/api/v1/departments/**
+            - id: leave-service
+              uri: lb://leave-service
+              predicates:
+                - Path=/api/v1/leaves/**

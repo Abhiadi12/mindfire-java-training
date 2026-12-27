@@ -17,7 +17,7 @@ import java.time.Instant;
 
 /**
  * A super user of the app. An admin belongs to no company, so this class doesn't extend
- * {@link BaseEntity}, which would add a {@code @TenantId}.
+ * {@link com.mindfire.leave.common.entity.BaseEntity}, which would add a {@code @TenantId}.
  */
 @Entity
 @Table(name = "admin")

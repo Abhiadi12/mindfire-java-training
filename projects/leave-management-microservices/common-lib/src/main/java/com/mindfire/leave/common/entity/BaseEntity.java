@@ -1,4 +1,4 @@
-package com.mindfire.leave.employee.entity;
+package com.mindfire.leave.common.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.GeneratedValue;

@@ -1,6 +1,5 @@
-package com.mindfire.leave.employee.config;
+package com.mindfire.leave.common.tenant;
 
-import com.mindfire.leave.common.tenant.TenantContext;
 import org.hibernate.cfg.MultiTenancySettings;
 import org.hibernate.context.spi.CurrentTenantIdentifierResolver;
 import org.springframework.boot.hibernate.autoconfigure.HibernatePropertiesCustomizer;
