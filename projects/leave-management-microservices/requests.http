@@ -1,5 +1,6 @@
 # Sample requests, all through the gateway. Open in IntelliJ and click the green arrow.
 @base = http://localhost:8080/api/v1
+# Run a log in first: it keeps the token for the other calls.
 
 ### Log in as an employee or manager
 POST {{base}}/auth/login
@@ -11,6 +12,8 @@ Content-Type: application/json
   "password": "Test@123"
 }
 
+> {% client.global.set("token", response.body.data.token); %}
+
 ### Log in as an admin: no company code
 POST {{base}}/auth/login
 Content-Type: application/json
@@ -19,6 +22,8 @@ Content-Type: application/json
   "email": "nisha.verma@example.com",
   "password": "Admin@123"
 }
+
+> {% client.global.set("token", response.body.data.token); %}
 
 ### Wrong company (401)
 POST {{base}}/auth/login
@@ -32,12 +37,15 @@ Content-Type: application/json
 
 ### List departments
 GET {{base}}/departments
+Authorization: Bearer {{token}}
 
 ### Get one department
 GET {{base}}/departments/1
+Authorization: Bearer {{token}}
 
 ### Create a department (201, the second time 409)
 POST {{base}}/departments
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -46,6 +54,7 @@ Content-Type: application/json
 
 ### Rename a department
 PUT {{base}}/departments/3
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -54,6 +63,7 @@ Content-Type: application/json
 
 ### Blank name (400)
 POST {{base}}/departments
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -62,21 +72,27 @@ Content-Type: application/json
 
 ### Delete a department (422 while it has employees)
 DELETE {{base}}/departments/1
+Authorization: Bearer {{token}}
 
 ### List employees: page 0, 5 per page, newest first
 GET {{base}}/employees?page=0&size=5&sort=joinedOn,desc
+Authorization: Bearer {{token}}
 
 ### Filter employees
 GET {{base}}/employees?departmentId=1&status=ACTIVE&name=das
+Authorization: Bearer {{token}}
 
 ### Unknown sort field (400)
 GET {{base}}/employees?sort=salary
+Authorization: Bearer {{token}}
 
 ### Get one employee
 GET {{base}}/employees/4
+Authorization: Bearer {{token}}
 
 ### Create an employee (201, the second time 409)
 POST {{base}}/employees
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -93,6 +109,7 @@ Content-Type: application/json
 
 ### Change an employee: Kabir moves to Finance, under Meera
 PUT {{base}}/employees/4
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -107,12 +124,15 @@ Content-Type: application/json
 
 ### Deactivate an employee (204)
 DELETE {{base}}/employees/6
+Authorization: Bearer {{token}}
 
 ### Deactivate a manager who still has a team (422)
 DELETE {{base}}/employees/1
+Authorization: Bearer {{token}}
 
 ### Create another admin (201, the second time 409)
 POST {{base}}/admins
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {

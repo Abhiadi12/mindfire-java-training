@@ -12,6 +12,7 @@ import com.mindfire.leave.employee.repository.AdminRepository;
 import com.mindfire.leave.employee.repository.EmployeeRepository;
 import com.mindfire.leave.employee.repository.TenantRepository;
 import com.mindfire.leave.employee.service.AuthService;
+import com.mindfire.leave.employee.service.TokenService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -29,6 +30,7 @@ public class AuthServiceImpl implements AuthService {
     private final EmployeeRepository employeeRepository;
     private final AdminRepository adminRepository;
     private final PasswordEncoder passwordEncoder;
+    private final TokenService tokenService;
 
     /**
      * Without a company code the caller must be an admin, with one an employee.
@@ -57,7 +59,7 @@ public class AuthServiceImpl implements AuthService {
                 .orElseThrow(InvalidCredentialsException::new);
         checkPassword(password, admin.getPasswordHash());
         log.info("Admin {} logged in", admin.getId());
-        return new LoginResponse(admin.getId(), "ADMIN");
+        return new LoginResponse(tokenService.createToken(admin.getId(), "ADMIN", null), "ADMIN");
     }
 
     /**
@@ -80,7 +82,8 @@ public class AuthServiceImpl implements AuthService {
                 throw new InvalidCredentialsException();
             }
             log.info("Employee {} logged in", employee.getId());
-            return new LoginResponse(employee.getId(), employee.getRole().name());
+            String role = employee.getRole().name();
+            return new LoginResponse(tokenService.createToken(employee.getId(), role, tenant.getId()), role);
         } finally {
             TenantContext.clear();
         }

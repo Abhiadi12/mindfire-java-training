@@ -17,3 +17,10 @@ logging:
       max-history: 7
   pattern:
     correlation: "[%X{requestId:-}] "
+
+# Signs and checks the login tokens. Every business service needs the same secret.
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    # How long a token works, for example 30s, 15m or 1h.
+    valid-for: 15m

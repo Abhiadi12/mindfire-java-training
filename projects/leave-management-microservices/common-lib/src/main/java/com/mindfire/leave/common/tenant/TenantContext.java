@@ -13,6 +13,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class TenantContext {
 
+    /** Used for an admin, who may see every company. */
+    public static final Long ALL_COMPANIES = -1L;
+
     private static final ThreadLocal<Long> CURRENT = new ThreadLocal<>();
 
     /**

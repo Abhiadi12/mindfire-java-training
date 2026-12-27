@@ -9,3 +9,7 @@ logging:
     name: ${LOG_DIR:logs}/${spring.application.name}-${server.port}.log
   level:
     com.mindfire.leave: DEBUG
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-secret-never-use-this-in-production}

@@ -30,6 +30,17 @@ public class CurrentTenantResolver implements CurrentTenantIdentifierResolver<Lo
     }
 
     /**
+     * Tells Hibernate when to leave out the company filter.
+     *
+     * @param tenantId the current company
+     * @return {@code true} for an admin
+     */
+    @Override
+    public boolean isRoot(Long tenantId) {
+        return TenantContext.ALL_COMPANIES.equals(tenantId);
+    }
+
+    /**
      * Makes Hibernate refuse to reuse an open session for a different company.
      *
      * @return always {@code true}
