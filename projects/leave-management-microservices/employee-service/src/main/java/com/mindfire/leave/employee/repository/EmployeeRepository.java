@@ -37,6 +37,14 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long>, JpaSp
     Page<Employee> findAll(Specification<Employee> filter, Pageable pageable);
 
     /**
+     * Finds an employee of the current company by email.
+     *
+     * @param email the email, in lowercase
+     * @return the employee, or empty
+     */
+    Optional<Employee> findByEmail(String email);
+
+    /**
      * Checks if an employee code is taken.
      *
      * @param employeeCode the code

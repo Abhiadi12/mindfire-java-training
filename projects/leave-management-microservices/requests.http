@@ -1,6 +1,35 @@
 # Sample requests, all through the gateway. Open in IntelliJ and click the green arrow.
 @base = http://localhost:8080/api/v1
 
+### Log in as an employee or manager
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "companyCode": "MINDFIRE",
+  "email": "priya.nair@example.com",
+  "password": "Test@123"
+}
+
+### Log in as an admin: no company code
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "nisha.verma@example.com",
+  "password": "Admin@123"
+}
+
+### Wrong company (401)
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "companyCode": "GREENLEAF",
+  "email": "priya.nair@example.com",
+  "password": "Test@123"
+}
+
 ### List departments
 GET {{base}}/departments
 
