@@ -167,3 +167,7 @@ Content-Type: application/json
   "name": "Rahul Jain",
   "email": "rahul.jain@example.com"
 }
+
+### My leave balance this year (admin: 403)
+GET {{base}}/leaves/balance
+Authorization: Bearer {{token}}

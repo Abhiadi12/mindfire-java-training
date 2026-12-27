@@ -1,17 +1,18 @@
 package com.mindfire.leave.leaves.enums;
 
-/** The kinds of leave. */
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+/** The kinds of leave, each with its days per year. */
+@Getter
+@RequiredArgsConstructor
 public enum LeaveType {
 
     /** A short leave for personal reasons. */
-    CASUAL,
+    CASUAL(12),
 
     /** When you are ill. */
-    SICK,
+    SICK(10);
 
-    /** A longer, planned leave. */
-    EARNED,
-
-    /** Leave without salary. It has no limit, so it has no balance row. */
-    UNPAID
+    private final int daysPerYear;
 }
