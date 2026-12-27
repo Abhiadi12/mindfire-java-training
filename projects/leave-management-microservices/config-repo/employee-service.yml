@@ -29,6 +29,15 @@ app:
   refresh-token:
     valid-for: 3d
 
+# At most 5 logins every 10 seconds, for everyone together. One more gets 429 at once, without waiting.
+resilience4j:
+  ratelimiter:
+    instances:
+      login:
+        limit-for-period: 5
+        limit-refresh-period: 10s
+        timeout-duration: 0s
+
 springdoc:
   default-produces-media-type: application/json
 

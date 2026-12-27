@@ -1,5 +1,6 @@
 package com.mindfire.leave.employee.service.impl;
 
+import com.mindfire.leave.common.exception.TooManyRequestsException;
 import com.mindfire.leave.common.tenant.TenantContext;
 import com.mindfire.leave.employee.dto.request.LoginRequest;
 import com.mindfire.leave.employee.dto.request.RefreshTokenRequest;
@@ -17,6 +18,8 @@ import com.mindfire.leave.employee.repository.TenantRepository;
 import com.mindfire.leave.employee.service.AuthService;
 import com.mindfire.leave.employee.service.RefreshTokenService;
 import com.mindfire.leave.employee.service.TokenService;
+import io.github.resilience4j.ratelimiter.RequestNotPermitted;
+import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -40,18 +43,31 @@ public class AuthServiceImpl implements AuthService {
     private final RefreshTokenService refreshTokenService;
 
     /**
-     * Without a company code the caller must be an admin, with one an employee.
+     * Without a company code the caller must be an admin, with one an employee. Too many logins in
+     * a short time go to {@link #tooManyLogins} instead.
      *
      * @param request the login details
      * @return the tokens and the role
      */
     @Override
+    @RateLimiter(name = "login", fallbackMethod = "tooManyLogins")
     public LoginResponse login(LoginRequest request) {
         String email = request.email().toLowerCase(Locale.ROOT);
         if (request.companyCode() == null || request.companyCode().isBlank()) {
             return loginAdmin(email, request.password());
         }
         return loginEmployee(request.companyCode(), email, request.password());
+    }
+
+    /**
+     * Runs instead of {@link #login} when the limit is reached. The password is not even checked.
+     *
+     * @param request the login details, not used
+     * @param ex      thrown by the rate limiter
+     * @return never, it always throws
+     */
+    private LoginResponse tooManyLogins(LoginRequest request, RequestNotPermitted ex) {
+        throw new TooManyRequestsException("Too many logins. Please try again in a few seconds");
     }
 
     /**

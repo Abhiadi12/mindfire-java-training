@@ -41,6 +41,16 @@ Content-Type: application/json
   "password": "Test@123"
 }
 
+### Too many logins: send this 6 times within 10 seconds, the last one gives 429
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "companyCode": "MINDFIRE",
+  "email": "priya.nair@example.com",
+  "password": "wrong"
+}
+
 ### Get new tokens (the same refresh token a second time: 401)
 POST {{base}}/auth/refresh
 Content-Type: application/json
