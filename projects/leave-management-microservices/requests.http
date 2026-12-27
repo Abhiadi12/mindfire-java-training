@@ -171,3 +171,15 @@ Content-Type: application/json
 ### My leave balance this year (admin: 403)
 GET {{base}}/leaves/balance
 Authorization: Bearer {{token}}
+
+### Apply for leave (admin: 403)
+POST {{base}}/leaves
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "leaveType": "CASUAL",
+  "startDate": "2027-01-04",
+  "endDate": "2027-01-05",
+  "reason": "Family function"
+}

@@ -43,7 +43,9 @@ public class LeaveBalanceServiceImpl implements LeaveBalanceService {
      * @param year       the year
      * @return the balance
      */
-    private LeaveBalanceResponse getBalance(Long employeeId, LeaveType type, int year) {
+    @Override
+    @Transactional(readOnly = true)
+    public LeaveBalanceResponse getBalance(Long employeeId, LeaveType type, int year) {
         int allocated = type.getDaysPerYear();
         int used = leaveBalanceRepository.findByEmployeeIdAndLeaveTypeAndLeaveYear(employeeId, type, year)
                 .map(LeaveBalance::getUsed)

@@ -1,6 +1,7 @@
 package com.mindfire.leave.leaves.service;
 
 import com.mindfire.leave.leaves.dto.response.LeaveBalanceResponse;
+import com.mindfire.leave.leaves.enums.LeaveType;
 
 import java.util.List;
 
@@ -14,4 +15,14 @@ public interface LeaveBalanceService {
      * @return the balances
      */
     List<LeaveBalanceResponse> getBalances(Long employeeId);
+
+    /**
+     * Returns the balance of one leave type in one year.
+     *
+     * @param employeeId the employee id
+     * @param type       the leave type
+     * @param year       the year
+     * @return the balance
+     */
+    LeaveBalanceResponse getBalance(Long employeeId, LeaveType type, int year);
 }
